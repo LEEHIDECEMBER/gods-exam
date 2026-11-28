@@ -28,7 +28,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 *{touch-action:manipulation}
-.symboard,.symboard *{touch-action:none}
+.symboard,.symboard *,.fboard,.fboard *{touch-action:none}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.num{font-family:"Black Han Sans","Gowun Dodum",sans-serif;font-weight:400;margin:0;line-height:1.1}
@@ -137,6 +137,33 @@ body{word-break:keep-all}
 .status.ok{color:var(--blue)}.status.bad{color:var(--bad)}
 .tools.t3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .tools button:disabled{opacity:.4;cursor:default}
+.rankline{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--tile);font-size:14px;color:var(--ink)}
+.fboard{width:min(100%,520px);display:block;user-select:none;-webkit-user-select:none;background:var(--card);border:1.5px solid var(--line);border-radius:14px}
+.fboard .hit{fill:transparent;cursor:pointer}
+.fboard .dot{fill:var(--ink)}
+.fboard .ln{stroke:var(--ink);stroke-width:.13;stroke-linecap:round}
+.fboard.win .ln{stroke:var(--blue)}
+.fboard .xx{stroke:var(--bad);stroke-width:.05;stroke-linecap:round;opacity:.8}
+.fboard .cl{font-family:"Black Han Sans",sans-serif;font-size:.62px;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.fboard .cl.ok{fill:var(--blue)}.fboard .cl.bad{fill:var(--bad)}
+.clues{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.clues li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:15px;display:flex;gap:10px}
+.clues li b{font-family:"Black Han Sans";font-weight:400;color:var(--lac);flex:none}
+.legend{font-size:13px;color:var(--mute);margin:0 0 10px;line-height:1.7}
+.legend span{display:inline-flex;align-items:center;gap:3px;margin-right:8px;white-space:nowrap}
+.legend svg{width:14px;height:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+.ccard{position:relative;min-height:62px;border-radius:10px;background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0}
+.ccard svg{width:20px;height:20px}
+.ccard b{font-family:"Black Han Sans";font-weight:400;font-size:18px;line-height:1}
+.ccard small{font-size:11px;color:var(--mute);line-height:1}
+.ccard.on{border-color:var(--lac);box-shadow:inset 0 0 0 2px var(--lac);background:color-mix(in srgb,var(--lac) 10%,var(--card))}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:6px;margin:12px 0 0;align-items:stretch}
+.slot{min-height:54px;border-radius:10px;border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;gap:4px;font-family:"Black Han Sans";font-size:17px}
+.slot.f{border-style:solid;background:var(--card)}
+.slot svg{width:16px;height:16px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:600px){.top h1{font-size:20px}.top .sub,#who{display:none}.board{--lab:34px}.ghead h2{font-size:24px}}
 </style>
@@ -176,6 +203,22 @@ body{word-break:keep-all}
      <line x1="46" y1="6" x2="46" y2="86" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4" opacity=".6"/></svg>
     <span><h3>대칭 퍼즐</h3><p>조각을 돌리고 붙여서 좌우나 상하 대칭 도형을 만드세요.</p><span class="pg" id="hubSym"></span></span>
    </button>
+   <button class="gcard" id="goFence">
+    <svg viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" rx="16" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
+     <path d="M22 22H58V46H70V70H34V46H22Z" fill="none" stroke="var(--blue)" stroke-width="5" stroke-linejoin="round"/>
+     <g fill="var(--ink)"><circle cx="22" cy="22" r="3"/><circle cx="46" cy="22" r="3"/><circle cx="70" cy="22" r="3"/><circle cx="22" cy="46" r="3"/><circle cx="46" cy="46" r="3"/><circle cx="70" cy="46" r="3"/><circle cx="22" cy="70" r="3"/><circle cx="46" cy="70" r="3"/><circle cx="70" cy="70" r="3"/></g>
+     <text x="34" y="40" text-anchor="middle" font-family="Black Han Sans" font-size="14" fill="var(--ink)">3</text><text x="58" y="64" text-anchor="middle" font-family="Black Han Sans" font-size="14" fill="var(--ink)">2</text></svg>
+    <span><h3>울타리 치기</h3><p>숫자만큼 선을 그어 하나로 이어진 울타리를 완성하세요.</p><span class="pg" id="hubFence"></span></span>
+   </button>
+   <button class="gcard" id="goCode">
+    <svg viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" rx="16" fill="var(--tile)"/>
+     <rect x="14" y="20" width="28" height="40" rx="5" fill="var(--card)" stroke="var(--line)" stroke-width="2" transform="rotate(-8 28 40)"/>
+     <rect x="50" y="20" width="28" height="40" rx="5" fill="var(--card)" stroke="var(--lac)" stroke-width="3" transform="rotate(8 64 40)"/>
+     <text x="28" y="46" text-anchor="middle" font-family="Black Han Sans" font-size="18" fill="var(--ink)" transform="rotate(-8 28 40)">A</text>
+     <text x="64" y="46" text-anchor="middle" font-family="Black Han Sans" font-size="18" fill="var(--lac)" transform="rotate(8 64 40)">Z</text>
+     <circle cx="46" cy="74" r="6" fill="#2f6fb5"/></svg>
+    <span><h3>비밀 코드</h3><p>A~Z 카드 26장 중 단서에 맞는 4장을 찾아내세요.</p><span class="pg" id="hubCode"></span></span>
+   </button>
   </div>
  </section>
 
@@ -205,6 +248,34 @@ body{word-break:keep-all}
     <button id="sRot">↻ 회전</button><button id="sReset">처음 배치로</button><button id="sHelp">규칙 보기</button>
    </div>
   </div>
+ </section>
+
+ <section id="vPHome" class="hide">
+  <div class="backrow"><button class="chip" id="pHub">← 게임 선택</button></div>
+  <div class="hero"><h2 id="pTitle"></h2></div>
+  <div class="seg s3" id="pSeg"><button data-lv="easy"></button><button data-lv="medium"></button><button data-lv="hard"></button></div>
+  <div class="prog"><i id="pBar" style="width:0"></i></div>
+  <small id="pTxt" style="color:var(--mute)"></small>
+  <div class="stages sm" id="pStages"></div>
+ </section>
+
+ <section id="vFence" class="hide">
+  <div class="ghead"><button class="chip" id="fBack">← 목록</button><h2 id="fTitle"></h2><span class="chip" id="fTime">0:00</span></div>
+  <div class="symwrap">
+   <svg class="fboard" id="fBoard"></svg>
+   <p class="status" id="fStatus"></p>
+   <div class="tools t3" style="width:min(100%,520px)"><button id="fUndo">되돌리기</button><button id="fClear">모두 지우기</button><button id="fHelp">규칙 보기</button></div>
+  </div>
+ </section>
+
+ <section id="vCode" class="hide">
+  <div class="ghead"><button class="chip" id="cBack">← 목록</button><h2 id="cTitle"></h2><span class="chip" id="cTime">0:00</span></div>
+  <ol class="clues" id="cClues"></ol>
+  <p class="legend" id="cLegend"></p>
+  <div class="cards" id="cCards"></div>
+  <div class="slots" id="cSlots"></div>
+  <p class="status" id="cStatus"></p>
+  <div class="tools t3"><button id="cClear">선택 비우기</button><button id="cSubmit" style="background:var(--lac);color:#fff">제출</button><button id="cHelp">규칙 보기</button></div>
  </section>
 
  <section id="vHome" class="hide">
@@ -272,6 +343,7 @@ body{word-break:keep-all}
  <p id="winSub"></p>
  <p class="num big" id="winTime"></p>
  <p id="winInfo" style="color:var(--mute)"></p>
+ <p class="rankline" id="winRank"></p>
  <div class="row" style="justify-content:center;margin-top:16px">
   <button class="btn alt" id="winList">스테이지 목록</button>
   <button class="btn" id="winNext">다음 스테이지 →</button>
@@ -309,9 +381,70 @@ body{word-break:keep-all}
  <p id="swSub"></p>
  <p class="num big" id="swTime"></p>
  <p id="swInfo" style="color:var(--mute)"></p>
+ <p class="rankline" id="swRank"></p>
  <div class="row" style="justify-content:center;margin-top:16px">
   <button class="btn alt" id="swList">문제 목록</button>
   <button class="btn" id="swNext">다음 문제 →</button>
+ </div>
+</div></div>
+<div class="shade hide" id="fenceHelpM"><div class="modal">
+ <h3>울타리 치기 방법</h3>
+ <p>점과 점 사이에 선을 그어 <b>하나로 이어진 닫힌 울타리</b>를 만드세요.</p>
+ <svg viewBox="-0.5 -0.5 4 3" style="width:100%;max-width:260px;display:block;margin:10px 0" aria-hidden="true">
+  <path d="M0 0H2V1H3V2H1V1H0Z" fill="none" stroke="var(--blue)" stroke-width=".1" stroke-linejoin="round"/>
+  <g fill="var(--ink)"><circle cx="0" cy="0" r=".06"/><circle cx="1" cy="0" r=".06"/><circle cx="2" cy="0" r=".06"/><circle cx="3" cy="0" r=".06"/><circle cx="0" cy="1" r=".06"/><circle cx="1" cy="1" r=".06"/><circle cx="2" cy="1" r=".06"/><circle cx="3" cy="1" r=".06"/><circle cx="0" cy="2" r=".06"/><circle cx="1" cy="2" r=".06"/><circle cx="2" cy="2" r=".06"/><circle cx="3" cy="2" r=".06"/></g>
+  <g font-family="Black Han Sans" font-size=".5" text-anchor="middle" fill="var(--ink)"><text x=".5" y=".68">3</text><text x="1.5" y=".68">2</text><text x="2.5" y="1.68">3</text><text x=".5" y="1.68">0</text></g>
+ </svg>
+ <h4>규칙</h4>
+ <ul>
+  <li>칸 안의 숫자는 그 칸의 네 변 중 <b>선이 그어진 변의 개수</b>예요.</li>
+  <li>선은 끊기거나 갈라지지 않고 <b>하나의 고리</b>가 되어야 해요. 한 점에는 선이 0개 또는 2개만 모여요.</li>
+  <li>숫자가 없는 칸은 선이 몇 개든 괜찮아요.</li>
+  <li>모든 문제는 정답이 딱 하나예요.</li>
+ </ul>
+ <h4>조작</h4>
+ <ul>
+  <li>두 점 사이를 누르면 <b>선 → X 표시 → 지우기</b> 순서로 바뀌어요. X는 "여긴 선이 없다"는 메모예요.</li>
+  <li>숫자는 조건을 채우면 파란색, 넘치면 빨간색이 돼요.</li>
+ </ul>
+ <h4>난이도</h4>
+ <p>이지 5×5, 미디움 7×7, 하드 9×9로 난이도마다 30문제예요. 이지를 모두 풀면 미디움이, 미디움을 모두 풀면 하드가 열려요.</p>
+ <button class="btn wide" data-close="#fenceHelpM" style="margin-top:14px">알겠어요</button>
+</div></div>
+
+<div class="shade hide" id="codeHelpM"><div class="modal">
+ <h3>비밀 코드 방법</h3>
+ <p>A부터 Z까지 카드 26장 중에서 <b>모든 단서를 만족하는 4장</b>을 찾아 제출하세요. 정답은 딱 하나예요.</p>
+ <h4>카드</h4>
+ <ul>
+  <li>카드마다 <b>숫자</b>(A=1, B=2 … Z=26), <b>색</b>, <b>모양</b>이 있어요.</li>
+  <li>색 5가지와 모양 5가지는 26장 안에서 각각 8장, 6장, 5장, 4장, 3장씩이에요. "가장 많은 색"은 8장인 색, "가장 적은 모양"은 3장인 모양이에요.</li>
+  <li>이지에서는 색·모양별 장수를 알려 주고, 미디움·하드에서는 직접 세야 해요.</li>
+ </ul>
+ <h4>단서</h4>
+ <ul>
+  <li>단서는 모두 <b>고른 4장</b>에 대한 이야기예요. 순서는 상관없어요.</li>
+  <li>"가장 작은 수", "두 번째로 작은 수"처럼 4장을 숫자 크기순으로 가리키기도 해요.</li>
+ </ul>
+ <h4>조작</h4>
+ <ul>
+  <li>카드를 눌러 4장을 고르고 <b>제출</b>을 누르세요. 다시 누르면 선택이 풀려요.</li>
+  <li>틀리면 <b>10초가 더해져요.</b> 아무렇게나 찍기보다 단서를 따져 보는 게 빨라요.</li>
+ </ul>
+ <h4>난이도</h4>
+ <p>이지는 합이나 개수처럼 쉬운 단서가 많고, 하드로 갈수록 차이·곱 단서가 많아져요. 난이도마다 30문제이고, 이지를 모두 풀면 미디움이, 미디움을 모두 풀면 하드가 열려요.</p>
+ <button class="btn wide" data-close="#codeHelpM" style="margin-top:14px">알겠어요</button>
+</div></div>
+
+<div class="shade hide" id="gWinM"><div class="modal" style="text-align:center">
+ <h3 id="gwTitle"></h3>
+ <p id="gwSub"></p>
+ <p class="num big" id="gwTime"></p>
+ <p id="gwInfo" style="color:var(--mute)"></p>
+ <p class="rankline" id="gwRank"></p>
+ <div class="row" style="justify-content:center;margin-top:16px">
+  <button class="btn alt" id="gwList">문제 목록</button>
+  <button class="btn" id="gwNext">다음 문제 →</button>
  </div>
 </div></div>
 <div class="toast" id="toast"></div>
@@ -385,7 +518,7 @@ fbReady.then(f=>{$('#storeNote').textContent=f?'Google로 로그인하면 기록
 let P=null,PK=null,mode='easy',G=null,tick=null;
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)};
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-const show=v=>{for(const id of['vLogin','vHub','vHome','vGame','vSymHome','vSymGame'])$('#'+id).classList.toggle('hide',id!==v);if(v!=='vGame')stopTimer();if(v!=='vSymGame')symStop();
+const show=v=>{for(const id of['vLogin','vHub','vHome','vGame','vSymHome','vSymGame','vPHome','vFence','vCode'])$('#'+id).classList.toggle('hide',id!==v);if(v!=='vGame')stopTimer();if(v!=='vSymGame')symStop();if(v!=='vFence'&&v!=='vCode')pStop();
  $('#helpBtn').classList.toggle('hide',v==='vLogin'||v==='vHub');window.scrollTo(0,0)};
 const open=m=>$(m).classList.remove('hide'),close=m=>$(m).classList.add('hide');
 
@@ -407,12 +540,14 @@ $('#guestBtn').addEventListener('click',()=>{P=lsGet('guest')||{nick:'게스트'
  save('guest',P);enterHub()});
 $('#outBtn').addEventListener('click',async()=>{if(PK!=='guest'&&fb){try{await fb.A.signOut(fb.auth)}catch(e){}}
  P=null;PK=null;$('#who').textContent='';$('#outBtn').classList.add('hide');show('vLogin')});
-function enterHub(){P.prog=P.prog||{easy:{},hard:{}};P.sym=P.sym||{easy:{},medium:{},hard:{}};
+function enterHub(){P.prog=P.prog||{easy:{},hard:{}};P.sym=P.sym||{easy:{},medium:{},hard:{}};P.fence=P.fence||{easy:{},medium:{},hard:{}};P.code=P.code||{easy:{},medium:{},hard:{}};
  $('#who').textContent=P.nick+(P.guest?' (이 기기)':'');$('#outBtn').classList.remove('hide');renderHub();show('vHub')}
 function renderHub(){$('#hubHello').textContent=P.nick+'님, 어떤 게임을 할까요?';
  const m=['easy','hard'].reduce((a,k)=>a+SIZES.filter(n=>P.prog[k][n]).length,0);
  const sy=['easy','medium','hard'].reduce((a,k)=>a+Object.keys(P.sym[k]).length,0);
- $('#hubMagic').textContent='통과 '+m+' / '+SIZES.length*2;$('#hubSym').textContent='통과 '+sy+' / '+(SYM.easy.length+SYM.medium.length+SYM.hard.length)}
+ $('#hubMagic').textContent='통과 '+m+' / '+SIZES.length*2;
+ for(const g of['fence','code']){const n=SLVS.reduce((a,k)=>a+Object.keys(P[g][k]).length,0);$(g==='fence'?'#hubFence':'#hubCode').textContent='통과 '+n+' / '+SLVS.reduce((a,k)=>a+PG[g].data[k].length,0)}
+$('#hubSym').textContent='통과 '+sy+' / '+(SYM.easy.length+SYM.medium.length+SYM.hard.length)}
 $('#goMagic').addEventListener('click',()=>{renderHome();show('vHome');if(!P.seenHelp){P.seenHelp=true;if(PK)save(PK,P);open('#helpM')}});
 $('#magicHub').addEventListener('click',()=>{renderHub();show('vHub')});
 
@@ -503,12 +638,14 @@ function check(){if(G.val.some(v=>!v))return;const a=range(G.n).map(i=>G.val.sli
  $('#winSub').textContent=(G.mode==='easy'?'이지 ':'하드 ')+G.n+'×'+G.n+(first?' 첫 통과':' 다시 통과');
  $('#winTime').textContent=fmt(G.sec);
  $('#winInfo').textContent='최고 기록 '+fmt(best)+(G.hints?' · 힌트 '+G.hints+'번':' · 힌트 없이')+(P.guest?' · 게스트 기록은 이 기기에만 저장돼요':'');
+ rankShow($('#winRank'),'magic-'+G.mode+'-'+G.n,G.sec);
  const nx=SIZES[SIZES.indexOf(G.n)+1];$('#winNext').classList.toggle('hide',!nx);
  $('#winNext').textContent=nx?nx+'×'+nx+' 도전 →':'';open('#winM')}
 $('#winNext').addEventListener('click',()=>{close('#winM');startGame(G.n+1)});
 $('#winList').addEventListener('click',()=>{close('#winM');renderHome();show('vHome')});
 $('#backBtn').addEventListener('click',()=>{renderHome();show('vHome')});
-$('#helpBtn').addEventListener('click',()=>open($('#vSymHome').classList.contains('hide')&&$('#vSymGame').classList.contains('hide')?'#helpM':'#symHelpM'));
+$('#helpBtn').addEventListener('click',()=>{const vis=id=>!$('#'+id).classList.contains('hide');
+ open(vis('vSymHome')||vis('vSymGame')?'#symHelpM':vis('vPHome')||vis('vFence')||vis('vCode')?(pg==='fence'?'#fenceHelpM':'#codeHelpM'):'#helpM')});
 $('#helpClose').addEventListener('click',()=>close('#helpM'));
 for(const m of['#helpM','#winM'])$(m).addEventListener('click',e=>{if(e.target===e.currentTarget&&m==='#helpM')close(m)});
 
@@ -628,6 +765,7 @@ function symWin(){S.done=true;symStop();S.sel=-1;const rec=P.sym[S.lv],r=rec[S.i
  rec[S.i]={best,clears:(r?r.clears:0)+1,sec:S.sec,layout:S.pcs.map(p=>[p.x,p.y,p.r])};if(PK)save(PK,P);symRender();
  $('#swSub').textContent=SLV[S.lv]+' '+(S.i+1)+'번'+(r?' 다시 통과':' 첫 통과');$('#swTime').textContent=fmt(S.sec);
  $('#swInfo').textContent='최고 기록 '+fmt(best)+(P.guest?' · 게스트 기록은 이 기기에만 저장돼요':'');
+ rankShow($('#swRank'),'sym-'+S.lv+'-'+S.i,S.sec);
  const last=S.i+1>=SYM[S.lv].length,nlv=SLVS[SLVS.indexOf(S.lv)+1];
  S.next=!last?[S.lv,S.i+1]:(nlv&&lvOpen(nlv)&&!P.sym[nlv][0]?[nlv,0]:null);
  if(last&&S.next)$('#swSub').textContent+=' · '+({medium:'미디움이',hard:'하드가'})[nlv]+' 열렸어요!';
@@ -635,6 +773,152 @@ function symWin(){S.done=true;symStop();S.sel=-1;const rec=P.sym[S.lv],r=rec[S.i
  setTimeout(()=>open('#symWinM'),450)}
 $('#swNext').addEventListener('click',()=>{close('#symWinM');if(!S.next)return;symLv=S.next[0];symStart(S.next[1])});
 $('#swList').addEventListener('click',()=>{close('#symWinM');renderSymHome();show('vSymHome')});
+
+/* ---------- 순위 ---------- */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function rankShow(el,key,sec){el.textContent='순위 확인 중…';
+ const f=await Promise.race([fbReady,wait(4000).then(()=>null)]);
+ if(!f){el.textContent='지금은 순위를 불러올 수 없어요.';return}
+ try{const F=f.F,col=F.collection(f.db,'ranks',key,'times'),u=f.auth.currentUser,isG=!!(u&&PK===u.uid&&!P.guest);
+  let mine=sec,improved=false;
+  if(isG){const ref=F.doc(col,u.uid),snap=await F.getDoc(ref),prev=snap.exists()?snap.data().sec:null;
+   if(prev===null||sec<prev){await F.setDoc(ref,{sec,nick:String(P.nick||'플레이어').slice(0,20),t:Date.now()});improved=true}else mine=prev}
+  const [b,t]=await Promise.all([F.getCountFromServer(F.query(col,F.where('sec','<',mine))),F.getCountFromServer(col)]);
+  const better=b.data().count,total=t.data().count;
+  el.textContent=isG?'내 최고 기록 '+fmt(mine)+' · 전체 '+total+'명 중 '+(better+1)+'위'+(improved&&total>1?' (기록 갱신!)':''):
+   '이번 기록은 '+(total+1)+'명 중 '+(better+1)+'위예요. 게스트 기록은 순위에 남지 않아요.'}
+ catch(e){console.error(e);el.textContent='순위를 불러오지 못했어요.'}}
+for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('click',()=>close(b.dataset.close));
+for(const m of['#fenceHelpM','#codeHelpM'])$(m).addEventListener('click',e=>{if(e.target===e.currentTarget)close(m)});
+
+/* ---------- 울타리 치기 · 비밀 코드 공통 ---------- */
+const FENCE={"easy":["21.20..0.1.0...1..10222.0",".22113.1332.0.....22.0.1.","2.2..1.0.220....2.11011.0",".2..0.13101.3..10..2.11.3","212..11......11102.100..0","..12.2...1101.12....11001","011..1...2...111.2.23212.","..2321..12.22.21...1.221.","3.3.11.11.113....1103.0..","3.13131.2..0....1..02210.","21.1.200022..22...1.00...","...2.2.22112.31..22032...",".11.21...23322.1.3110....",".210011.0..1..0.....33221","1...022.311.22.1..22.1..3",".1..3.01.2..331110...000.","11...2...0.0131.13.0.1.31","012321....11..1...02.22.2","...2.02103..012.11..13.1.",".2.12231..3.11....2.0010.","0011.1..21..11.....2122.2","21.21..0231022.......20.0","13.1.02.0...20.00.2.0.01.","2..211..2.23..1222.12...1",".1110221...10.....010.22.","00.3.0..1..1102....1131.2","2.1001..0010.20...3.1.1..",".2000.2..020.2..1.2.3.1.1","1.2322.1..21.0....1.0.132",".1.00...101233.21..2..1.2"],"medium":["0001122.0...1....2..1..1.13.02..1....3.....2.1.12","023.0.....2..00..123.0.3...20..0..1.021..1...2..2","..3.2.101...22...0...2.1....32.1.0212...2...222.0","01...23...0...1.31.12..2..01.1.0..1.02..01..02...",".11111.1.0..0.2....0...0.12.1..2.1.0.310.0...0...","00.0....01110.3....1......2..0...231001.1.2....00",".1.1....032..3013...1....0.1.12.....3..0.10.211.2","0.1...2..331.1...1...01..101..1.3.11.1......2.223","001......1..32.12..21..10..1.1...01.1.....0.22.12","......33100...31.003.....2.022...0..23200....00..","..2.331..2....0.1.22.1.0...3121..11......1.01.12.","....31..12....112121...3..121...0.2.....212123...","......001.0.00..22...21..3....0..02.0.001..11.23.",".11.1......0110.102.2.3......2.1..30.20....0.32.0","00.1.12.0.2....12..01...0....120..2..21.12.....21",".2200.....1...2....0.1001..0.1.012...1.0.3.22.1..",".21..2..0.0013......32....0.02.2.0.0.3222..0...1.","13.22...21..1033......1.01..1.0...3..1.01..1..1.0",".3.....0.2.1011.210..02....11...10..222.3..0....0","2.111.310..0.....1..2..3323.1..1.1..0....0.0..00.","..1.11..0022.3..013...3........0..11.3.001..311..",".113...1.....0.0..13120..220..02....2220..0.1....","0.1..1..1..13..2..2.21....1...100.31.0...30.3..11","..0..1.0.1.2....1223.2.2....21010..2........21223","...221.......1122.23....13..21..2....01.2...21311","..00....0..011.20....1.....1..100..1000012..1.1..",".1..3.0.22..1.11323....1.....1...0.2..21.021..10.","....132..00..2..02.32.02.0.....00..02...0113..1..","..0.0..1.110...32.2...100..22....012..20...2..21.","2123.0..1..0..101..1...1....1.122.31..2.3.2....1."],"hard":["..2..2..1.11..013.0.......2....0..31122..0..2...0.13...0.....1..12.13...22..0..0.",".111.1.1.....01...1.....12..0...1.....3211.3012.....3...0.0....10....0.000.0....0","...1....00.1..0....0.21..33.0...2.....11.1..1...2.10...32....011....1..112.11.1..","..3.1.1..2..0.0001.3.0....1....0.0.20.02...13.....3..2....13.1....0...2.....0001.","21.2.11..1.1.1...1.1..1.31....02.2..102.....10..1.0..1.0.0...........1.1..0....00","3.1...1.231..0.2......0.3.2..0...3..2..0.3.1.131.......22...000.3....00...0...10.","...1..1133210.10.2...0.......0...2.....002..010....3....1.23....2....0...1.0000..",".31.1..1..........2....2.3.1.0.00.0.....0..2...0.....011.2.10001..20000..1..0....","0.1.0.0....1.1.....0.12...0.....1...1.0...3.01...13..01..1......01323....1..2.110","..11..0.011.0.21.........1..1.1.....2..02200.1..00....3....2.00.12022....0.......","3..21.1...2123..002.1.20....1.3..2...0....0.0.0.......1..03...0210.300...........",".0002...2...1.00.100.12.0...0.....01.00..0..10..1...........0.1....3.....000..20.",".0.13...20...3.0.1.0.........130....0...10..1.0.1.10.1...023.02........2..0.112..","2..1...001...01.......0.2..1.001.2101.00....0..1.......322.30......1.1..3..3..0..",".1..1..1.0.20...0.0.31.0.01..1..0.12..0....2.0..01.......2.3..0.0..3.....00..0..0","...2231....2.2...1011...1.3.2.1..0.2...0..0..1.21...0....1..022..0........0.3.22.","....0....0....0...022221...2......1.......10....00..001...01.0.10000.2......1131.",".0.00...2.....22.1.0..3...1......1..22..11.0..01...01.........202..001320..1....3","...1.11.10.0..10....1..1.0..0.2...0....31..010.1.0........0..1.....1..1..0122.3.1","0..1.10..1...1.2....1.0...02......1.1.220.2....3.0.100.0.0..1..1...3.3.0.1....1..",".1...11121..0....2.0....13..1.0..12..0001...1.1.22..1.11.....0...0....0...0...0..",".13...1.2....1...1.01..20.1...1..1....2...002..213.0....2......0.1.2.221..002....",".......0.....203...00.1.3.1..13..2.........1.....1.0...121.0.02012.0..120..21.1..","..012..12.0....0..00.0..1...2....1.13...2...12..2...0...10..321.0.0.1.......0.0.3","00..00...0...1.00..0.1...1.0...3.12...02....2.....1..121.....0.......01.12111..1.","...0...000.02..11...2....3.112..1..0..2.0.2......1.3....11.120..0.00...1.1.....2.","...0...1.0.....12.0..3.1....22.12..21......110...0000.0.31......1..10.01...1...1.","...1..0...313..........3.0.21.1..21..10..0...23..013013.......3.2.0.13.2.0.2.....",".2.3......1....0...0101.0.0.........2....2.0.23..02.0..11..1...22...2..1.1.10232.","..0..32.00..0131...0...1..3...3100......3...2.02...0.10....0..2..2..0.....2.3.33."]},FN={easy:5,medium:7,hard:9};
+const CODE={"easy":[{"c":"40321333202214120233311340","s":"44122012132444402343041120","m":[3,4,4,3],"k":[["ps",1,2,24],["sum",52],["ps",2,3,36],["odd",0]]},{"c":"42302411110323034242321221","s":"00141324403204414004232411","m":[2,0,4,3],"k":[["mc",3],["rh",3,1],["ps",1,3,41],["ps",0,2,25]]},{"c":"02121311224310423101401424","s":"32333241314003012102243321","m":[1,3,3,4],"k":[["ps",0,1,14],["pd",0,3,20],["ds",3],["pd",0,2,16],["rc",2,1]]},{"c":"33130122130433101040324430","s":"14203210404413143033314332","m":[3,2,3,2],"k":[["rh",0,3],["rc",2,1],["sum",61],["rh",1,3]]},{"c":"02303342443204022112014224","s":"42220140212443200312124314","m":[2,1,2,3],"k":[["rc",0,2],["ds",3],["rh",3,3],["sum",72],["lc",0]]},{"c":"23322040242120204112104310","s":"42402432420102320322301414","m":[2,3,2,1],"k":[["ps",2,3,42],["ds",3],["dc",3],["ps",0,2,32],["pd",2,3,4]]},{"c":"42002210142304011341211130","s":"44101123240320013310134311","m":[1,3,1,2],"k":[["sum",54],["odd",0],["dc",4],["rc",2,1],["ps",0,1,12]]},{"c":"41330140230333032243122402","s":"30340400400421431032032113","m":[3,1,0,2],"k":[["ps",0,3,28],["ps",1,2,18],["pd",0,3,16],["ps",0,1,13]]},{"c":"22242432013103244333124210","s":"32332030441113012221414131","m":[2,0,1,0],"k":[["rh",0,2],["rc",1,4],["rc",3,2],["vow",1],["rh",1,3],["sum",34]]},{"c":"33340401140304123442443202","s":"33024141330421040111142140","m":[4,1,1,2],"k":[["ms",2],["rh",1,0],["rc",0,4],["sum",64],["ps",0,1,19]]},{"c":"02102130431124231301014221","s":"12320344211400202220333231","m":[1,4,2,4],"k":[["rc",0,2],["ds",3],["ms",0],["sum",65],["rh",1,0]]},{"c":"12020004301104234423002332","s":"31243433241023343100000243","m":[0,1,3,1],"k":[["ms",2],["ps",0,3,30],["sum",46],["ls",0],["odd",2]]},{"c":"01324134112243220032341122","s":"33023004303410132212423132","m":[2,0,3,4],"k":[["vow",1],["ps",1,2,33],["sum",61],["dc",2],["odd",3]]},{"c":"20421341203033444132044430","s":"44004343023014432130024412","m":[4,1,4,1],"k":[["mc",3],["rc",3,4],["sum",55],["vow",2],["rh",2,3]]},{"c":"41134022030232321241111314","s":"32010014000130132431303242","m":[1,0,0,4],"k":[["sum",42],["dc",3],["odd",4],["ps",1,2,24]]},{"c":"23214011214433002222312314","s":"10101011202043140430343320","m":[2,0,0,2],"k":[["ds",2],["ps",0,1,7],["sum",42],["vow",1]]},{"c":"24444032441221320012034034","s":"32034013113233123412003214","m":[4,1,3,4],"k":[["pd",2,3,17],["ds",4],["sum",41],["odd",3]]},{"c":"23041234123012212123403102","s":"10410031011242402111403333","m":[2,4,1,2],"k":[["ps",0,3,28],["sum",53],["ls",1],["ds",4],["ps",0,1,15]]},{"c":"20402402104030313240410421","s":"30300341422130122400131001","m":[0,3,0,4],"k":[["mc",0],["dc",4],["sum",54],["ps",0,3,25]]},{"c":"34220033301003104210422103","s":"44221314002344114244013201","m":[0,4,4,3],"k":[["rc",1,0],["ds",4],["sum",46],["vow",2],["rc",0,0]]},{"c":"43211014321102124032310210","s":"21102421312402030242031214","m":[1,4,2,3],"k":[["sum",47],["dc",2],["rh",2,0],["ds",3],["ps",2,3,35]]},{"c":"42020341000443220241113222","s":"02404103204210202430432011","m":[2,3,0,3],"k":[["rc",2,0],["rc",3,2],["sum",64],["rh",1,0],["ds",3],["mc",1]]},{"c":"02224433114022232433111302","s":"12442324023021242310430002","m":[2,0,2,1],"k":[["mc",0],["sum",68],["ds",3],["rh",3,0],["ps",1,3,37]]},{"c":"12004211240232333111411320","s":"23114003313142442410132114","m":[1,4,1,0],"k":[["rc",2,0],["rh",3,4],["dc",3],["sum",45]]},{"c":"42144310121300210122340112","s":"41210241433124210202023120","m":[1,3,2,3],"k":[["rh",2,2],["ps",2,3,40],["sum",55],["dc",2]]},{"c":"02143424320402312433213330","s":"14134004133322013302313122","m":[3,1,3,4],"k":[["rh",0,1],["ls",1],["ps",1,2,20],["dc",4],["sum",44]]},{"c":"01203424433021303412423334","s":"44334102044424412221321303","m":[3,1,4,0],"k":[["sum",55],["rc",2,1],["ds",2],["ps",0,3,24]]},{"c":"14121420303001310110231324","s":"23214410311221011000334122","m":[1,4,1,4],"k":[["rc",0,4],["sum",67],["dc",3],["ps",0,3,27]]},{"c":"20431211221141233302000141","s":"20110200342130401302342012","m":[1,4,0,4],"k":[["ps",0,1,13],["mc",0],["dc",4],["sum",54]]},{"c":"43432420433434411202114230","s":"42144300200103223301230420","m":[4,0,0,1],"k":[["rh",3,0],["ds",3],["rh",1,1],["sum",51],["dc",2]]}],"medium":[{"c":"03444120023410402203302210","s":"14343022030111232444143441","m":[0,1,4,0],"k":[["mc",3],["rh",1,3],["vow",1],["ps",2,3,22]]},{"c":"34203340313013023314211004","s":"20341411131412012443031033","m":[3,2,1,2],"k":[["ps",0,3,33],["ps",2,3,43],["ps",1,2,29],["ms",2]]},{"c":"34234403100044111112221214","s":"13120104002230134444300034","m":[1,3,0,2],"k":[["vow",1],["dc",4],["pp",0,2,60],["rh",1,0],["sum",50]]},{"c":"20403004244041043422313142","s":"41441331214023430320044413","m":[4,1,4,2],"k":[["pp",0,1,60],["pd",1,3,9],["rc",1,4],["vow",1]]},{"c":"23420244321014411304414333","s":"04120033332022434020101402","m":[4,0,0,1],"k":[["dc",3],["sum",56],["ms",0],["pd",2,3,7],["mc",0]]},{"c":"32433012113211222114004134","s":"14013100234444243330234114","m":[1,0,4,2],"k":[["vow",0],["rc",0,3],["ds",3],["pd",1,3,6],["ps",0,1,27]]},{"c":"01013230002031424320440334","s":"22302424342202030141302013","m":[0,1,2,1],"k":[["pd",0,3,16],["ps",0,3,18],["ds",3],["ps",1,2,28]]},{"c":"04004020110334301441122430","s":"30404214344210313443432122","m":[0,2,4,0],"k":[["ps",0,2,19],["sum",48],["rc",1,0],["ds",4],["rh",0,0]]},{"c":"43100203033334422311320021","s":"44010223301401430020330131","m":[3,4,0,2],"k":[["lc",0],["dc",3],["ds",2],["pd",2,3,5],["rh",3,0],["pd",0,1,10]]},{"c":"03204200444401001403131213","s":"03131343434302304202134010","m":[0,2,3,2],"k":[["ps",0,3,21],["sum",44],["pd",2,3,1],["rh",2,3],["vow",2]]},{"c":"34423322314213031220134013","s":"20434130324430033310230214","m":[3,0,3,1],"k":[["rc",3,3],["pd",0,1,4],["ps",2,3,36],["ps",0,2,17]]},{"c":"44240421024311334431402211","s":"41323004410433221312444324","m":[4,0,4,0],"k":[["sum",53],["ps",0,1,16],["pd",0,1,8],["ps",0,2,22]]},{"c":"21132344240102210023131110","s":"11333400014442111224341221","m":[1,4,1,0],"k":[["sum",52],["vow",3],["dc",3],["pd",0,1,4]]},{"c":"02004423234122140441432304","s":"42030144103440333323224123","m":[4,1,3,1],"k":[["ps",0,2,31],["vow",1],["sum",64],["ds",4]]},{"c":"30123334234312304010424432","s":"24441140122141404322331430","m":[3,1,4,0],"k":[["pd",0,1,10],["pd",2,3,8],["rh",1,1],["sum",60]]},{"c":"24020141421014211223041331","s":"34011300324441334042341204","m":[1,3,4,2],"k":[["ls",1],["pd",1,2,15],["sum",58],["vow",1]]},{"c":"44332002301140040302331104","s":"12432214200340112241021243","m":[0,2,2,3],"k":[["sum",60],["rc",0,2],["ps",2,3,47],["dc",2]]},{"c":"34403010143034200132002243","s":"12032024132444223131242303","m":[0,1,2,0],"k":[["dc",3],["ls",0],["pd",0,2,15],["pp",1,2,220],["vow",1]]},{"c":"30442203130111030023134004","s":"40030110241214032244002203","m":[0,2,0,3],"k":[["ds",3],["pd",1,3,13],["vow",0],["dc",2],["ps",0,2,22]]},{"c":"02200143143422000221303103","s":"30324010042433433023411130","m":[0,4,3,2],"k":[["odd",2],["ds",2],["pd",0,3,19],["pp",0,2,8]]},{"c":"31313124114122014402132320","s":"12324241014224422014210033","m":[1,0,2,3],"k":[["sum",62],["ps",1,3,36],["dc",4],["pd",0,2,20]]},{"c":"12232011141023340412343222","s":"33102332201413321212344300","m":[2,0,3,4],"k":[["rc",1,1],["pd",0,3,19],["ps",1,2,33],["ps",0,2,27]]},{"c":"42001233340341124440024242","s":"14022004013331034244333234","m":[4,1,3,1],"k":[["ps",2,3,26],["pd",0,1,1],["pd",0,3,15],["ms",1]]},{"c":"22334403432132121200324042","s":"12143411401340210001313032","m":[2,1,1,2],"k":[["sum",55],["pd",0,1,6],["ps",1,2,27],["pd",0,2,17]]},{"c":"01224302013110244311144124","s":"43211010102344024222230121","m":[1,3,2,3],"k":[["sum",64],["ps",1,3,38],["rh",0,3],["dc",3]]},{"c":"14401322020303134333030244","s":"04003430234011021124120041","m":[3,1,0,3],"k":[["ps",0,1,9],["rh",3,1],["sum",44],["dc",2]]},{"c":"30421213002242440122234111","s":"12132212041023324420401200","m":[2,3,2,3],"k":[["ds",3],["sum",53],["ps",1,3,29],["pd",0,3,9]]},{"c":"32332001134233243122043004","s":"20221232311104434211020032","m":[3,1,2,4],"k":[["ps",0,3,36],["rh",3,2],["pd",2,3,7],["sum",68]]},{"c":"13044043142434424211103221","s":"32404241344432040101034031","m":[4,0,4,2],"k":[["pd",0,1,3],["ps",1,3,32],["rc",1,4],["sum",47]]},{"c":"40033111223322014232304303","s":"00231401101201344121240231","m":[3,4,1,3],"k":[["rh",2,2],["pd",1,2,11],["rh",3,2],["ps",0,3,33]]}],"hard":[{"c":"42210303422320124430021323","s":"40301223312311331202024334","m":[2,1,3,4],"k":[["pp",1,3,176],["vow",2],["pd",0,2,10],["pd",1,2,4]]},{"c":"02213314244113120422204021","s":"31441331123404230401442340","m":[2,3,4,2],"k":[["dc",3],["pd",1,2,8],["ps",1,3,34],["pd",0,2,15],["odd",3]]},{"c":"24004334141402334332231231","s":"33344223403322312010430412","m":[3,0,3,1],"k":[["pp",0,1,20],["ms",1],["dc",4],["vow",1],["pd",0,3,19]]},{"c":"43022332143111022210002240","s":"22220443124204130344011212","m":[2,4,2,3],"k":[["sum",51],["vow",2],["pd",0,3,24],["pd",0,1,8]]},{"c":"41434000204323143112330444","s":"23420331430344420221232021","m":[4,2,2,1],"k":[["pd",2,3,7],["pd",0,2,12],["ps",2,3,35],["ps",1,3,32]]},{"c":"20120020403124231423302231","s":"24332202322441441321003023","m":[2,4,2,1],"k":[["pd",0,1,4],["pp",1,2,144],["sum",53],["dc",3]]},{"c":"10140222200433424034300210","s":"44301023244110334323123314","m":[0,1,3,0],"k":[["pp",1,3,390],["pd",0,1,6],["vow",2],["ds",4]]},{"c":"24412240113331320132330310","s":"01202230100210324302414401","m":[3,4,0,3],"k":[["dc",3],["pp",0,3,54],["ls",2],["pd",0,1,3]]},{"c":"23230330031324401321421203","s":"03003303014122444022022130","m":[3,4,0,1],"k":[["pp",2,3,494],["pd",1,2,4],["vow",2],["dc",3]]},{"c":"24020211120230421410233421","s":"42210422011130443014101134","m":[2,3,1,3],"k":[["sum",57],["pd",1,3,14],["mc",2],["pp",1,2,160]]},{"c":"34210403313332424442141024","s":"01441401310043234014000232","m":[4,0,0,2],"k":[["odd",3],["ms",2],["pd",2,3,8],["pd",0,1,13]]},{"c":"04412300312044013004301432","s":"33343013323400213112142001","m":[0,2,3,4],"k":[["ps",2,3,41],["pd",2,3,7],["pd",0,2,12],["pd",1,2,9]]},{"c":"33404430123444123234202114","s":"14121144331210420301144022","m":[4,0,1,3],"k":[["pd",0,3,14],["rh",2,1],["ps",0,1,12],["dc",3],["pd",1,3,6]]},{"c":"32410320132031443314143342","s":"24130213231313234000024033","m":[3,0,3,4],"k":[["lc",1],["pd",1,2,9],["ps",1,3,22],["pd",0,3,14]]},{"c":"44122424432004141303042003","s":"13110104143100420023411324","m":[4,1,1,2],"k":[["pd",1,3,7],["ps",1,2,15],["lc",1],["pd",1,2,3]]},{"c":"01221004222120122043434434","s":"40211032234434020102003402","m":[2,3,0,1],"k":[["odd",3],["vow",1],["pd",0,3,18],["mc",2],["pd",0,2,13]]},{"c":"44430222222403441304101340","s":"24122001223442010334303202","m":[4,1,2,1],"k":[["dc",3],["ms",1],["pd",1,3,3],["vow",0],["pd",0,2,16]]},{"c":"44114101302214201241042331","s":"23201431120202312041243132","m":[1,3,2,4],"k":[["ps",1,2,27],["pd",1,2,3],["ps",0,1,21],["pd",1,3,8]]},{"c":"43420423144223133021440340","s":"11023431434213022422322101","m":[4,1,2,0],"k":[["pp",0,1,8],["pd",1,2,2],["pd",0,2,9],["dc",3],["ls",1]]},{"c":"31134240313124444033321300","s":"01330024020214123012404042","m":[3,2,0,3],"k":[["pp",0,1,32],["pd",0,3,19],["odd",1],["ds",4]]},{"c":"02131304201334423322003310","s":"42113201342130001241310012","m":[3,4,1,4],"k":[["sum",43],["dc",3],["pd",0,1,2],["pd",0,2,8]]},{"c":"14234222431423100242310412","s":"44232012424140143231141430","m":[2,0,4,0],"k":[["pp",0,1,14],["pd",0,3,22],["mc",2],["pd",0,2,16]]},{"c":"41132403002324233142324022","s":"02220101440043010430143113","m":[2,1,0,2],"k":[["ps",0,1,15],["pd",0,3,20],["vow",1],["ms",0],["pd",2,3,3]]},{"c":"30432304420142023303011233","s":"21024134010322014002310302","m":[3,1,0,4],"k":[["ps",0,2,26],["dc",3],["pd",2,3,7],["pd",1,3,16]]},{"c":"03043402101320213344423334","s":"40124230223303332013031104","m":[3,1,3,4],"k":[["pd",0,1,1],["ps",1,3,33],["ps",2,3,47],["pd",1,3,19]]},{"c":"21133322330413110144202033","s":"02033200411343301400204431","m":[3,4,0,2],"k":[["vow",0],["ps",0,1,11],["pd",1,2,1],["pd",1,3,16]]},{"c":"32030102040133140140312230","s":"34402132302341041041004434","m":[0,4,4,2],"k":[["pd",0,1,4],["pd",1,3,8],["ps",0,3,36],["pd",2,3,3]]},{"c":"33011400333423304414212300","s":"23144233441313101320233202","m":[3,2,3,0],"k":[["pd",1,3,14],["pd",0,3,16],["ls",1],["pp",0,2,140]]},{"c":"40132012142220032430012323","s":"44213442411131340204410030","m":[2,4,4,2],"k":[["pd",1,3,12],["mc",0],["pd",0,3,18],["pd",0,2,7]]},{"c":"31303330104120021434423340","s":"31313433102022000314310434","m":[3,2,3,2],"k":[["pd",1,2,11],["pd",2,3,3],["pd",0,1,3],["lc",0],["ms",1]]}]};
+const PG={fence:{name:'울타리 치기',data:FENCE,sub:{easy:'5×5',medium:'7×7',hard:'9×9'},help:'#fenceHelpM',seen:'seenFenceHelp'},
+ code:{name:'비밀 코드',data:CODE,sub:{easy:'쉬운 단서',medium:'보통 단서',hard:'어려운 단서'},help:'#codeHelpM',seen:'seenCodeHelp'}};
+let pg='fence',pLv='easy',pTick=null;
+function pStop(){if(pTick){clearInterval(pTick);pTick=null}}
+function pOpen(g,lv){const k=SLVS.indexOf(lv);if(k<=0)return true;const pv=SLVS[k-1];return PG[g].data[pv].every((_,i)=>!!P[g][pv][i])}
+function pUnlocked(g,lv,i){return pOpen(g,lv)&&(i===0||!!P[g][lv][i-1])}
+function renderPHome(){const G_=PG[pg];$('#pTitle').textContent=G_.name;
+ for(const b of document.querySelectorAll('#pSeg button')){const lv=b.dataset.lv,lk=!pOpen(pg,lv);b.classList.toggle('on',lv===pLv);b.classList.toggle('lk',lk);
+  b.innerHTML='<b>'+SLV[lv]+'</b>'+G_.sub[lv]+(lk?' · 잠김':'')}
+ const rec=P[pg][pLv],tot=G_.data[pLv].length,done=Object.keys(rec).length,op=pOpen(pg,pLv),pv=SLVS[SLVS.indexOf(pLv)-1];
+ $('#pBar').style.width=(done/tot*100)+'%';
+ $('#pTxt').textContent=op?SLV[pLv]+' '+tot+'문제 중 '+done+'개 통과':SLV[pv]+' '+G_.data[pv].length+'문제를 모두 풀면 열려요';
+ $('#pStages').innerHTML=G_.data[pLv].map((_,i)=>{const r=rec[i],lock=!pUnlocked(pg,pLv,i);
+  return '<button class="st sm'+(r?' done':'')+(lock?' lock':'')+'" data-i="'+i+'"'+(lock?' aria-disabled="true"':'')+'><span class="num">'+(i+1)+'</span><small>'+(r?fmt(r.best):lock?'잠김':'도전')+'</small></button>'}).join('')}
+function goP(g){pg=g;renderPHome();show('vPHome');if(!P[PG[g].seen]){P[PG[g].seen]=true;if(PK)save(PK,P);open(PG[g].help)}}
+$('#goFence').addEventListener('click',()=>goP('fence'));$('#goCode').addEventListener('click',()=>goP('code'));
+$('#pHub').addEventListener('click',()=>{renderHub();show('vHub')});
+for(const b of document.querySelectorAll('#pSeg button'))b.addEventListener('click',()=>{pLv=b.dataset.lv;renderPHome()});
+$('#pStages').addEventListener('click',e=>{const b=e.target.closest('.st');if(!b)return;const i=+b.dataset.i;
+ if(!pOpen(pg,pLv)){toast(SLV[SLVS[SLVS.indexOf(pLv)-1]]+' 문제를 모두 풀어야 열려요');return}
+ if(!pUnlocked(pg,pLv,i)){toast(i+'번 문제를 먼저 풀어 주세요');return}pStart(pg,pLv,i)});
+function pStart(g,lv,i,fresh){pg=g;pLv=lv;if(g==='fence')fenceStart(lv,i,fresh);else codeStart(lv,i,fresh)}
+function pTimer(o,el){pStop();$(el).textContent=fmt(o.sec);if(!o.done)pTick=setInterval(()=>{if(!o.done){o.sec++;$(el).textContent=fmt(o.sec)}},1000)}
+function pWin(g,o,state){o.done=true;pStop();const rec=P[g][o.lv],r=rec[o.i],best=r?Math.min(r.best,o.sec):o.sec;
+ rec[o.i]={best,clears:(r?r.clears:0)+1,sec:o.sec,state};if(PK)save(PK,P);
+ const last=o.i+1>=PG[g].data[o.lv].length,nlv=SLVS[SLVS.indexOf(o.lv)+1];
+ const next=!last?[o.lv,o.i+1]:(nlv&&pOpen(g,nlv)&&!P[g][nlv][0]?[nlv,0]:null);
+ $('#gwTitle').textContent=g==='fence'?'울타리 완성!':'코드 해독!';
+ $('#gwSub').textContent=SLV[o.lv]+' '+(o.i+1)+'번'+(r?' 다시 통과':' 첫 통과')+(last&&next?' · '+({medium:'미디움이',hard:'하드가'})[nlv]+' 열렸어요!':'');
+ $('#gwTime').textContent=fmt(o.sec);
+ $('#gwInfo').textContent='최고 기록 '+fmt(best)+(o.wrong?' · 오답 '+o.wrong+'번(+'+o.wrong*10+'초)':'')+(P.guest?' · 게스트 기록은 이 기기에만 저장돼요':'');
+ $('#gwNext').classList.toggle('hide',!next);$('#gwNext').textContent=next&&next[0]!==o.lv?SLV[next[0]]+' 시작 →':'다음 문제 →';
+ $('#gwNext').onclick=()=>{close('#gWinM');if(next)pStart(g,next[0],next[1])};
+ $('#gwList').onclick=()=>{close('#gWinM');renderPHome();show('vPHome')};
+ rankShow($('#gwRank'),g+'-'+o.lv+'-'+o.i,o.sec);setTimeout(()=>open('#gWinM'),350)}
+
+/* ---------- 울타리 치기 ---------- */
+let FZ=null;
+function fenceStart(lv,i,fresh){const N=FN[lv],H=(N+1)*N,E=H+N*(N+1),rec=P.fence[lv][i];
+ FZ={lv,i,N,H,E,clues:[...FENCE[lv][i]].map(c=>c==='.'?-1:+c),st:Array(E).fill(0),hist:[],sec:0,done:false,wrong:0};
+ if(!fresh&&rec&&rec.state){FZ.st=[...rec.state].map(Number);FZ.done=true;FZ.sec=rec.sec??rec.best}
+ $('#fTitle').textContent=SLV[lv]+' '+(i+1)+'번';$('#fBoard').setAttribute('viewBox','-0.45 -0.45 '+(N+.9)+' '+(N+.9));
+ show('vFence');fRender();pTimer(FZ,'#fTime')}
+const fEnds=(e)=>{const{N,H}=FZ;if(e<H){const r=Math.floor(e/N),c=e%N;return[c,r,c+1,r]}const k=e-H,r=Math.floor(k/(N+1)),c=k%(N+1);return[c,r,c,r+1]};
+const fCellE=(r,c)=>{const{N,H}=FZ;return[r*N+c,(r+1)*N+c,H+r*(N+1)+c,H+r*(N+1)+c+1]};
+function fEval(){const{N,st,clues}=FZ;let allOk=true;const cs=[];
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){const k=clues[r*N+c];if(k<0){cs.push('');continue}const on=fCellE(r,c).filter(e=>st[e]===1).length;
+  cs.push(on===k?'ok':on>k?'bad':'');if(on!==k)allOk=false}
+ const deg=new Map(),on=[];st.forEach((v,e)=>{if(v===1){on.push(e);const[a,b,c,d]=fEnds(e);for(const k of[a+','+b,c+','+d])deg.set(k,(deg.get(k)||0)+1)}});
+ let loop=on.length>0&&[...deg.values()].every(d=>d===2);
+ if(loop){const adj=new Map();for(const e of on){const[a,b,c,d]=fEnds(e),p=a+','+b,q=c+','+d;(adj.get(p)||adj.set(p,[]).get(p)).push(q);(adj.get(q)||adj.set(q,[]).get(q)).push(p)}
+  const start=deg.keys().next().value,seen=new Set([start]),stack=[start];while(stack.length){for(const n of adj.get(stack.pop()))if(!seen.has(n)){seen.add(n);stack.push(n)}}
+  loop=seen.size===deg.size}
+ return{cs,win:allOk&&loop,allOk,loop,on:on.length}}
+function fRender(){const{N,st,clues}=FZ,ev=fEval();let h='';
+ st.forEach((v,e)=>{const[a,b,c,d]=fEnds(e);if(v===1)h+='<line class="ln" x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'"/>';
+  else if(v===2){const mx=(a+c)/2,my=(b+d)/2,s=.11;h+='<path class="xx" d="M'+(mx-s)+' '+(my-s)+'L'+(mx+s)+' '+(my+s)+'M'+(mx+s)+' '+(my-s)+'L'+(mx-s)+' '+(my+s)+'"/>'}});
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){const k=clues[r*N+c];if(k>=0)h+='<text class="cl '+ev.cs[r*N+c]+'" x="'+(c+.5)+'" y="'+(r+.52)+'">'+k+'</text>'}
+ for(let r=0;r<=N;r++)for(let c=0;c<=N;c++)h+='<circle class="dot" cx="'+c+'" cy="'+r+'" r=".07"/>';
+ if(!FZ.done)st.forEach((v,e)=>{const[a,b,c,d]=fEnds(e),mx=(a+c)/2,my=(b+d)/2;
+  h+='<polygon class="hit" data-e="'+e+'" points="'+(b===d?a+','+b+' '+mx+','+(my-.5)+' '+c+','+d+' '+mx+','+(my+.5):a+','+b+' '+(mx+.5)+','+my+' '+c+','+d+' '+(mx-.5)+','+my)+'"/>'});
+ const B=$('#fBoard');B.innerHTML=h;B.classList.toggle('win',FZ.done||ev.win);
+ $('#fStatus').textContent=FZ.done?'완성한 울타리 그대로예요. 다시 하려면 아래 버튼을 누르세요.':ev.allOk&&!ev.loop&&ev.on?'숫자는 다 맞았는데, 선이 하나의 고리로 이어지지 않았어요.':'';
+ $('#fStatus').className='status'+(FZ.done?' ok':'');
+ $('#fUndo').disabled=FZ.done;$('#fClear').textContent=FZ.done?'다시 하기':'모두 지우기';return ev}
+$('#fBoard').addEventListener('pointerdown',e=>{if(!FZ||FZ.done)return;const t=e.target.closest('.hit');if(!t)return;e.preventDefault();
+ const k=+t.dataset.e;FZ.hist.push([k,FZ.st[k]]);FZ.st[k]=(FZ.st[k]+1)%3;const ev=fRender();
+ if(ev.win)pWin('fence',FZ,FZ.st.map(v=>v===1?1:0).join(''))});
+$('#fUndo').addEventListener('click',()=>{if(FZ.done)return;const h=FZ.hist.pop();if(!h){toast('되돌릴 게 없어요');return}FZ.st[h[0]]=h[1];fRender()});
+$('#fClear').addEventListener('click',()=>{if(FZ.done){fenceStart(FZ.lv,FZ.i,true);return}if(!FZ.st.some(v=>v))return;FZ.hist.push(...FZ.st.map((v,e)=>[e,v]).filter(x=>x[1]));FZ.st.fill(0);fRender()});
+$('#fBack').addEventListener('click',()=>{renderPHome();show('vPHome')});$('#fHelp').addEventListener('click',()=>open('#fenceHelpM'));
+
+/* ---------- 비밀 코드 ---------- */
+const COLN=['빨강','파랑','초록','노랑','보라'],COLV=['#d64541','#2f6fb5','#2f9e6e','#dba21f','#8e5bb5'],SHN=['원','세모','네모','마름모','별'];
+const SHP=['<circle cx="10" cy="10" r="8"/>','<path d="M10 2L18.5 17H1.5Z"/>','<rect x="2.5" y="2.5" width="15" height="15" rx="1.5"/>','<path d="M10 1.5L18.5 10L10 18.5L1.5 10Z"/>','<path d="M10 1.5l2.5 5.4 5.9.7-4.4 4 1.2 5.8L10 14.5l-5.2 2.9 1.2-5.8-4.4-4 5.9-.7Z"/>'];
+const shapeSvg=(s,c)=>'<svg viewBox="0 0 20 20" aria-hidden="true" fill="'+COLV[c]+'">'+SHP[s]+'</svg>';
+const RK=['가장 작은 수','두 번째로 작은 수','세 번째로 작은 수','가장 큰 수'],VOWS=new Set([1,5,9,15,21]),LET=n=>String.fromCharCode(64+n);
+let CZ=null;
+function cInfo(p){return{col:[...p.c].map(Number),shp:[...p.s].map(Number),mostC:p.m[0],leastC:p.m[1],mostS:p.m[2],leastS:p.m[3]}}
+function cEv(cl,v,D){const c=v.map(n=>D.col[n-1]),h=v.map(n=>D.shp[n-1]);
+ switch(cl[0]){case'sum':return v[0]+v[1]+v[2]+v[3]===cl[1];case'dc':return new Set(c).size===cl[1];case'ds':return new Set(h).size===cl[1];
+ case'ps':return v[cl[1]]+v[cl[2]]===cl[3];case'pd':return v[cl[2]]-v[cl[1]]===cl[3];case'pp':return v[cl[1]]*v[cl[2]]===cl[3];
+ case'mc':return c.filter(x=>x===D.mostC).length===cl[1];case'lc':return c.filter(x=>x===D.leastC).length===cl[1];
+ case'ms':return h.filter(x=>x===D.mostS).length===cl[1];case'ls':return h.filter(x=>x===D.leastS).length===cl[1];
+ case'odd':return v.filter(x=>x%2).length===cl[1];case'vow':return v.filter(x=>VOWS.has(x)).length===cl[1];
+ case'rc':return c[cl[1]]===cl[2];case'rh':return h[cl[1]]===cl[2]}return false}
+function ie(x){x=String(x);const ch=x[x.length-1];let v;
+ if(/\d/.test(ch))v='2459'.includes(ch)&&!(x.length>1&&ch==='0');else{const c=ch.charCodeAt(0)-0xAC00;v=c>=0&&c<11172?c%28===0:false}
+ return x+(v?'예요':'이에요')}
+function cText(cl){const n=k=>k===0?'없어요.':k+'장이에요.';
+ switch(cl[0]){case'sum':return '네 장의 숫자를 모두 더하면 '+ie(cl[1])+'.';
+ case'dc':return '네 장의 색은 '+cl[1]+'가지예요.';case'ds':return '네 장의 모양은 '+cl[1]+'가지예요.';
+ case'ps':return RK[cl[1]]+'와 '+RK[cl[2]]+'를 더하면 '+ie(cl[3])+'.';case'pd':return RK[cl[2]]+'에서 '+RK[cl[1]]+'를 빼면 '+ie(cl[3])+'.';
+ case'pp':return RK[cl[1]]+'와 '+RK[cl[2]]+'를 곱하면 '+ie(cl[3])+'.';
+ case'mc':return '26장 중 가장 많은 색의 카드는 '+n(cl[1]);case'lc':return '26장 중 가장 적은 색의 카드는 '+n(cl[1]);
+ case'ms':return '26장 중 가장 많은 모양의 카드는 '+n(cl[1]);case'ls':return '26장 중 가장 적은 모양의 카드는 '+n(cl[1]);
+ case'odd':return '숫자가 홀수인 카드는 '+n(cl[1]);case'vow':return '모음(A·E·I·O·U) 카드는 '+n(cl[1]);
+ case'rc':return RK[cl[1]]+' 카드의 색은 '+ie(COLN[cl[2]])+'.';
+ case'rh':return RK[cl[1]]+' 카드의 모양은 '+ie(SHN[cl[2]])+'.'}}
+function codeStart(lv,i,fresh){const p=CODE[lv][i],rec=P.code[lv][i];
+ CZ={lv,i,p,D:cInfo(p),sel:[],sec:0,done:false,wrong:0};
+ if(!fresh&&rec&&rec.state){CZ.sel=rec.state.split(',').map(Number);CZ.done=true;CZ.sec=rec.sec??rec.best}
+ $('#cTitle').textContent=SLV[lv]+' '+(i+1)+'번';
+ $('#cClues').innerHTML=p.k.map((cl,j)=>'<li><b>'+(j+1)+'</b><span>'+cText(cl)+'</span></li>').join('');
+ if(lv==='easy'){const cc=[0,0,0,0,0],sc=[0,0,0,0,0];CZ.D.col.forEach(x=>cc[x]++);CZ.D.shp.forEach(x=>sc[x]++);
+  $('#cLegend').innerHTML='색: '+cc.map((n,k)=>[n,k]).sort((a,b)=>b[0]-a[0]).map(([n,k])=>'<span>'+shapeSvg(0,k)+COLN[k]+' '+n+'장</span>').join('')+
+   '<br>모양: '+sc.map((n,k)=>[n,k]).sort((a,b)=>b[0]-a[0]).map(([n,k])=>'<span><svg viewBox="0 0 20 20" fill="var(--ink)">'+SHP[k]+'</svg>'+SHN[k]+' '+n+'장</span>').join('')}
+ else $('#cLegend').textContent='색과 모양별 장수는 직접 세어 보세요.';
+ show('vCode');cRender();pTimer(CZ,'#cTime')}
+function cRender(){const{D,sel,done}=CZ;
+ $('#cCards').innerHTML=Array.from({length:26},(_,k)=>{const n=k+1;return '<button class="ccard'+(sel.includes(n)?' on':'')+'" data-n="'+n+'"'+(done?' disabled':'')+'>'+shapeSvg(D.shp[k],D.col[k])+'<b>'+LET(n)+'</b><small>'+n+'</small></button>'}).join('');
+ const s=[...sel].sort((a,b)=>a-b);
+ $('#cSlots').innerHTML=[0,1,2,3].map(j=>{const n=s[j];return n?'<div class="slot f">'+shapeSvg(D.shp[n-1],D.col[n-1])+LET(n)+'<small style="font-size:11px;color:var(--mute)">'+n+'</small></div>':'<div class="slot"></div>'}).join('');
+ $('#cSubmit').disabled=done;$('#cClear').textContent=done?'다시 하기':'선택 비우기';
+ const st=$('#cStatus');if(done){st.textContent='해독한 코드 그대로예요. 다시 하려면 아래 버튼을 누르세요.';st.className='status ok'}}
+$('#cCards').addEventListener('click',e=>{const b=e.target.closest('.ccard');if(!b||CZ.done)return;const n=+b.dataset.n,k=CZ.sel.indexOf(n);
+ if(k>=0)CZ.sel.splice(k,1);else{if(CZ.sel.length>=4){toast('4장까지만 고를 수 있어요');return}CZ.sel.push(n)}
+ $('#cStatus').textContent='';cRender()});
+$('#cSubmit').addEventListener('click',()=>{if(CZ.done)return;if(CZ.sel.length!==4){toast('카드 4장을 골라 주세요');return}
+ const v=[...CZ.sel].sort((a,b)=>a-b);
+ if(CZ.p.k.every(cl=>cEv(cl,v,CZ.D))){cRender();pWin('code',CZ,v.join(','));cRender();return}
+ CZ.wrong++;CZ.sec+=10;$('#cTime').textContent=fmt(CZ.sec);const st=$('#cStatus');st.textContent='틀렸어요. 10초가 더해졌어요.';st.className='status bad';
+ const sl=$('#cSlots');sl.classList.remove('shake');void sl.offsetWidth;sl.classList.add('shake')});
+$('#cClear').addEventListener('click',()=>{if(CZ.done){codeStart(CZ.lv,CZ.i,true);return}CZ.sel=[];$('#cStatus').textContent='';cRender()});
+$('#cBack').addEventListener('click',()=>{renderPHome();show('vPHome')});$('#cHelp').addEventListener('click',()=>open('#codeHelpM'));
 }
 </script>
 </body>

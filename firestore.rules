@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 각 사용자의 진행 기록: 본인만 읽고 쓰기
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // 스테이지별 순위: 누구나 읽기(게스트 비교용), 구글 로그인 본인만 자기 기록 1개 쓰기
+    match /ranks/{key}/times/{uid} {
+      allow read: if true;
+      allow create: if isGoogleOwner(uid) && validRecord();
+      allow update: if isGoogleOwner(uid) && validRecord()
+                    && request.resource.data.sec < resource.data.sec;
+    }
+    function isGoogleOwner(uid) {
+      return request.auth != null && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function validRecord() {
+      return request.resource.data.keys().hasOnly(['sec', 'nick', 't'])
+        && request.resource.data.sec is int
+        && request.resource.data.sec > 0 && request.resource.data.sec < 360000
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 20
+        && request.resource.data.t is int;
+    }
+  }
+}
