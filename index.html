@@ -183,9 +183,10 @@ body{word-break:keep-all}
   <div class="card" id="loginCard">
    <button class="btn wide" type="button" id="googleBtn">Google 계정으로 시작하기</button>
    <p class="msg" id="loginMsg"></p>
+   <p class="note hide" id="envNote" style="background:var(--tile);color:var(--ink);padding:10px 12px;border-radius:10px;margin:6px 0 12px"></p>
    <div class="row"><button class="btn alt wide" type="button" id="guestBtn">게스트로 하기 (이 기기에만 저장)</button></div>
    <p class="note" id="storeNote">로그인 기능을 준비하는 중…</p>
-   <p class="note" style="margin-top:4px">버전 11.28-3</p>
+   <p class="note" style="margin-top:4px">버전 11.28-4</p>
   </div>
  </section>
 
@@ -548,7 +549,16 @@ async function enterUser(u){if(entering||PK===u.uid)return;entering=true;
   P=p;PK=k;save(k,p);
   toast(isNew?'처음 오셨네요, 환영해요':p.nick+'님, 다시 오셨네요');enterHub()}
  finally{entering=false}}
+/* 아이폰 홈 화면 웹 앱·앱 속 브라우저에서는 구글 로그인 창이 원래 화면과 연결되지 못함 */
+const IS_STANDALONE=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+const IS_INAPP=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(|Line\/|DaumApps|everytimeApp|Twitter/i.test(navigator.userAgent);
+function loginEnvNote(){const n=$('#envNote');if(!n)return;
+ if(IS_STANDALONE)n.innerHTML='지금은 <b>홈 화면 웹 앱</b>으로 열려 있어서 Google 로그인이 안 돼요. Safari에서 <b>'+location.href.split('#')[0]+'</b> 을 열어 로그인해 주세요. 홈 화면에 다시 추가할 때는 <b>‘웹 앱으로 열기’를 끄면</b> 아이콘으로도 로그인할 수 있어요.';
+ else if(IS_INAPP)n.innerHTML='카카오톡·인스타그램 같은 <b>앱 속 브라우저</b>에서는 Google 로그인이 안 돼요. 오른쪽 위 메뉴에서 <b>Safari(기본 브라우저)로 열기</b>를 눌러 주세요.';
+ else n.textContent='';n.classList.toggle('hide',!n.textContent)}
+loginEnvNote();
 $('#googleBtn').addEventListener('click',async()=>{const msg=$('#loginMsg');msg.textContent='';
+ if(IS_STANDALONE||IS_INAPP){loginEnvNote();msg.textContent='이 화면에서는 Google 로그인을 할 수 없어요. 아래 안내를 봐 주세요.';return}
  const f=await fbReady;if(!f){msg.textContent='Firebase 설정을 확인해 주세요.';return}
  try{const r=await f.A.signInWithPopup(f.auth,new f.A.GoogleAuthProvider());await enterUser(r.user)}
  catch(e){const c=e&&e.code;msg.textContent=c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'로그인 창이 닫혔어요. 다시 눌러 주세요.':
