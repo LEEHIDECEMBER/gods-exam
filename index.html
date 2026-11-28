@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>신의 시험 마방진</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 고요한 사원의 시험장 — 진지하지만 친근한 퍼즐 게임
+   IDEA: 단청 칠을 한 나무 현판과 돌 타일 위에 숫자를 새기는 신의 시험
+   PICTURE: 게임판 자체 — 셀은 청자빛 돌 타일, 줄 끝의 합이 정답이면 청색으로 빛남
+   COLOUR and TYPE: 단청 주홍 #b8322a 띠, 청자 #d6e6de 타일, 청색 #245a8c 정답, 먹색 글자 / Black Han Sans + Gowun Dodum
+   LAYOUT: 상단 현판 띠, 그 아래 한 열 — 로그인 → 스테이지 목록 → 게임판과 숫자 패드 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf7,#141113);--ink:light-dark(#1f1a1a,#efe9e4);--mute:light-dark(#6b6260,#a79e9a);
+--lac:light-dark(#b8322a,#9c2a24);--lacd:light-dark(#7d1f1b,#5e1915);
+--tile:light-dark(#d6e6de,#26332f);--tile2:light-dark(#c3d9ce,#31423d);--given:light-dark(#efe7d6,#3a3330);
+--blue:light-dark(#245a8c,#6ea6dc);--bad:light-dark(#c4362a,#ff7a66);--card:light-dark(#ffffff,#1d191b);--line:light-dark(#e3dcd3,#342d2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Black Han Sans","Gowun Dodum",sans-serif;font-weight:400;margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{background:var(--lac);color:#fff;padding:14px max(4vw,16px);display:flex;align-items:center;gap:12px;
+ background-image:repeating-linear-gradient(90deg,transparent 0 22px,rgba(255,255,255,.07) 22px 24px);border-bottom:6px solid var(--lacd)}
+.top h1{font-size:24px;letter-spacing:.02em;flex:1;white-space:nowrap}
+.top small{opacity:.85;font-size:14px}
+.top .tb{background:rgba(255,255,255,.16);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;white-space:nowrap}
+main{max-width:640px;margin:0 auto;padding:20px max(4vw,14px) 48px}
+.hide{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.field{display:block;margin:14px 0}
+.field span{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+input{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 20px;border-radius:12px;background:var(--lac);color:#fff;font-size:17px}
+.btn.alt{background:var(--tile);color:var(--ink)}
+.btn.wide{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.msg{min-height:22px;font-size:14px;color:var(--bad);margin:8px 0 0}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.hero h2{font-size:clamp(30px,6vw,42px);text-wrap:balance}
+.hero p{color:var(--mute);margin:10px 0 18px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--tile);border-radius:14px;padding:4px;margin:18px 0 6px}
+.seg button{min-height:52px;border-radius:11px;font-size:16px;line-height:1.2}
+.seg button b{display:block;font-family:"Black Han Sans";font-weight:400;font-size:19px}
+.seg button.on{background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.prog{height:10px;background:var(--tile);border-radius:9px;overflow:hidden;margin:14px 0 4px}
+.prog i{display:block;height:100%;background:var(--blue);border-radius:9px;transition:width .4s}
+.stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:16px}
+.st{position:relative;text-align:left;padding:16px;border-radius:14px;background:var(--tile);min-height:112px;display:flex;flex-direction:column;gap:4px}
+.st .num{font-size:30px}
+.st small{color:var(--mute);font-size:13px}
+.st.done{background:var(--tile2)}
+.st.done::after{content:"통과";position:absolute;top:12px;right:12px;background:var(--blue);color:#fff;font-size:12px;padding:2px 8px;border-radius:99px}
+.st.lock{opacity:.45;cursor:not-allowed}
+.st.lock::after{content:"잠김";position:absolute;top:12px;right:12px;font-size:12px;color:var(--mute)}
+.ghead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.ghead h2{font-size:28px;flex:1}
+.chip{background:var(--tile);border-radius:99px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.chip b{font-family:"Black Han Sans";font-weight:400}
+.wrap{display:flex;flex-direction:column;align-items:center}
+.board{--lab:42px;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr)) var(--lab);gap:clamp(3px,.8vw,6px);width:min(100%,560px)}
+.c{aspect-ratio:1;border-radius:clamp(4px,1vw,8px);background:var(--tile);font-family:"Black Han Sans";font-size:var(--fs);display:flex;align-items:center;justify-content:center;
+ box-shadow:inset 0 -3px 0 rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.4);transition:background .15s}
+.c.g{background:var(--given);color:var(--mute)}
+.c.u{color:var(--blue)}
+.c.hl{background:var(--tile2)}
+.c.g.hl{background:color-mix(in srgb,var(--given) 75%,var(--tile2))}
+.c.sel{outline:3px solid var(--lac);outline-offset:-3px;background:var(--card)}
+.c.pop{animation:pop .25s}
+@keyframes pop{50%{transform:scale(1.12)}}
+.lab{display:flex;align-items:center;justify-content:center;font-family:"Black Han Sans";font-size:clamp(13px,3.4vw,17px);color:var(--mute);border-radius:8px}
+.lab.ok{color:#fff;background:var(--blue)}
+.lab.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.colrow{aspect-ratio:auto;min-height:30px}
+.diag{display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap;justify-content:center}
+.diag .lab{padding:6px 12px;font-size:14px;background:var(--tile)}
+.diag .lab.ok{background:var(--blue)}
+.pad{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;width:min(100%,560px);margin-top:12px}
+.pad button{min-height:48px;border-radius:10px;background:var(--card);border:1.5px solid var(--line);font-family:"Black Han Sans";font-size:19px;position:relative}
+.pad button small{position:absolute;right:4px;top:2px;font-family:"Gowun Dodum";font-size:11px;color:var(--mute)}
+.pad button:disabled{opacity:.3}
+.padmsg{grid-column:1/-1;margin:4px 0;text-align:center;word-break:keep-all}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(100%,560px);margin-top:12px}
+.tools button{min-height:46px;border-radius:10px;background:var(--tile);font-size:15px}
+.tools button:disabled{opacity:.4;cursor:default}
+.shade{position:fixed;inset:0;background:rgba(20,10,10,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal{background:var(--card);border-radius:18px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:24px}
+.modal h3{font-size:26px;margin-bottom:10px}
+.modal h4{margin:18px 0 4px;font-size:16px}
+.modal p,.modal li{margin:6px 0;font-size:15px}
+.ex{display:grid;grid-template-columns:repeat(3,44px) 44px;gap:4px;margin:12px 0}
+.ex div{height:44px;border-radius:7px;background:var(--tile);display:flex;align-items:center;justify-content:center;font-family:"Black Han Sans";font-size:20px}
+.ex .s{background:var(--blue);color:#fff;font-size:15px}
+.ex .e{background:none}
+.big{font-size:44px;color:var(--blue)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;word-break:keep-all;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;z-index:10;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){.top h1{font-size:20px}.top .sub,#who{display:none}.board{--lab:34px}.ghead h2{font-size:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <h1>신의 시험<span class="sub"> · 마방진</span></h1>
+ <small id="who"></small>
+ <button class="tb" id="helpBtn">게임 방법</button>
+ <button class="tb hide" id="outBtn">로그아웃</button>
+</header>
+<main>
+ <section id="vLogin">
+  <div class="hero"><h2>숫자를 새겨<br>신의 시험을 통과하라</h2>
+  <p>가로·세로·대각선의 합이 모두 같아지게 빈칸을 채우는 퍼즐이에요. 3×3부터 9×9까지 차례로 깨 나가세요.</p></div>
+  <div class="card" id="loginCard">
+   <button class="btn wide" type="button" id="googleBtn">Google 계정으로 시작하기</button>
+   <p class="msg" id="loginMsg"></p>
+   <div class="row"><button class="btn alt wide" type="button" id="guestBtn">게스트로 하기 (이 기기에만 저장)</button></div>
+   <p class="note" id="storeNote">로그인 기능을 준비하는 중…</p>
+  </div>
+ </section>
+
+ <section id="vHome" class="hide">
+  <div class="hero"><h2 id="hello">스테이지 선택</h2></div>
+  <div class="seg" role="tablist">
+   <button id="mEasy" class="on"><b>이지</b>1부터 n까지 반복 사용</button>
+   <button id="mHard"><b>하드</b>1부터 n²까지 한 번씩</button>
+  </div>
+  <div class="prog"><i id="progBar" style="width:0"></i></div>
+  <small id="progTxt" style="color:var(--mute)"></small>
+  <div class="stages" id="stages"></div>
+ </section>
+
+ <section id="vGame" class="hide">
+  <div class="ghead">
+   <button class="chip" id="backBtn">← 목록</button>
+   <h2 id="gTitle"></h2>
+   <span class="chip">목표 합 <b id="gTarget"></b></span>
+   <span class="chip" id="gTime">0:00</span>
+  </div>
+  <div class="wrap">
+   <div class="board" id="board"></div>
+   <div class="diag"><span class="lab" id="d1"></span><span class="lab" id="d2"></span></div>
+   <div class="pad" id="pad"></div>
+   <div class="tools">
+    <button id="tUndo">되돌리기</button><button id="tErase">지우기</button><button id="tHint">힌트</button><button id="tNew">새 문제</button>
+   </div>
+   <p class="note" id="gNote"></p>
+  </div>
+ </section>
+</main>
+
+<div class="shade hide" id="helpM"><div class="modal">
+ <h3>게임 방법</h3>
+ <p><b>마방진</b>은 가로줄, 세로줄, 두 대각선의 숫자 합이 모두 같은 숫자판이에요. 이 같은 합을 <b>목표 합</b>이라고 불러요.</p>
+ <div class="ex">
+  <div></div><div></div><div></div><div class="s">합</div>
+  <div></div><div></div><div></div><div class="s">합</div>
+  <div></div><div></div><div></div><div class="s">합</div>
+  <div class="s">합</div><div class="s">합</div><div class="s">합</div><div class="s">↘&#xFE0E;↙&#xFE0E;</div>
+ </div>
+ <p>가로 3줄, 세로 3줄, 대각선 2줄까지 <b>모든 줄의 합이 목표 합과 같아야</b> 통과예요.</p>
+ <h4>이렇게 생각해 보세요</h4>
+ <p>목표 합이 9인 줄에 4와 2가 이미 있다면, 남은 칸에는 9 − 4 − 2 = <b>3</b>이 들어가야 해요.</p>
+ <div class="ex"><div>4</div><div style="outline:2px dashed var(--lac);outline-offset:-2px">?</div><div>2</div><div class="s">9</div></div>
+ <p class="note" style="margin-top:0">설명용 예시일 뿐이고, 실제 스테이지의 목표 합과는 달라요.</p>
+ <h4>이지 모드</h4>
+ <p>1부터 n까지의 숫자를 <b>각각 n번씩</b> 써요. 5×5라면 1~5를 다섯 번씩. 목표 합은 n×(n+1)÷2예요.</p>
+ <h4>하드 모드</h4>
+ <p>1부터 n²까지의 숫자를 <b>딱 한 번씩</b> 써요. 3×3이라면 1~9. 목표 합은 n×(n²+1)÷2예요.</p>
+ <h4>조작</h4>
+ <ul>
+  <li>처음에는 판 어딘가에 <b>1</b> 하나만 놓여 있고 나머지는 모두 빈칸이에요.</li>
+  <li>빈칸을 누르고, 아래 숫자 패드에서 숫자를 고르세요. 패드에는 아직 쓸 수 있는 숫자만 나와요.</li>
+  <li>줄 끝의 숫자는 지금까지의 합이에요. <span style="color:var(--blue)">파란색</span>이면 정답 합, <span style="color:var(--bad)">빨간색</span>이면 넘쳤거나 틀린 거예요.</li>
+  <li>답이 여러 개일 수 있어요. 모든 줄의 합만 맞으면 통과예요.</li>
+  <li>막히면 힌트를 쓰세요. 한 칸을 정답으로 채워 줘요.</li>
+ </ul>
+  <button class="btn wide" id="helpClose" style="margin-top:14px">알겠어요</button>
+</div></div>
+
+<div class="shade hide" id="winM"><div class="modal" style="text-align:center">
+ <h3>신의 시험 통과!</h3>
+ <p id="winSub"></p>
+ <p class="num big" id="winTime"></p>
+ <p id="winInfo" style="color:var(--mute)"></p>
+ <div class="row" style="justify-content:center;margin-top:16px">
+  <button class="btn alt" id="winList">스테이지 목록</button>
+  <button class="btn" id="winNext">다음 스테이지 →</button>
+ </div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const SIZES=[3,4,5,6,7,8,9];
+const LAT={"4":"1234/3412/4321/2143","5":"12345/24531/53214/31452/45123","6":"123456/231645/546132/412563/654321/365214","7":"1234567/2315746/4567132/7142653/6753421/5621374/3476215","8":"12345678/23154867/31426785/46781253/85637142/68273514/74568321/57812436","9":"159267348/267348159/348159267/483591672/591672483/672483591/726834915/834915726/915726834"};
+
+/* ---------- 마방진 생성 ---------- */
+const grid=n=>Array.from({length:n},()=>Array(n).fill(0));
+const rnd=k=>Math.floor(Math.random()*k);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=n=>[...Array(n)].map((_,i)=>i);
+function odd(n){const a=grid(n);let i=0,j=(n-1)/2;for(let k=1;k<=n*n;k++){a[i][j]=k;let ni=(i-1+n)%n,nj=(j+1)%n;if(a[ni][nj]){ni=(i+1)%n;nj=j}i=ni;j=nj}return a}
+function dEven(n){const a=grid(n);for(let i=0;i<n;i++)for(let j=0;j<n;j++){let v=i*n+j+1;const p=i%4,q=j%4;if(p===q||p+q===3)v=n*n+1-v;a[i][j]=v}return a}
+function sEven(n){const h=n/2,s=odd(h),a=grid(n),q=h*h,k=(n-2)/4;
+ for(let i=0;i<h;i++)for(let j=0;j<h;j++){a[i][j]=s[i][j];a[i+h][j+h]=s[i][j]+q;a[i][j+h]=s[i][j]+2*q;a[i+h][j]=s[i][j]+3*q}
+ for(let i=0;i<h;i++){const mid=i===(h-1)/2;
+  for(let c=0;c<k;c++){const j=mid?c+1:c;[a[i][j],a[i+h][j]]=[a[i+h][j],a[i][j]]}
+  for(let c=0;c<k-1;c++){const j=n-1-c;[a[i][j],a[i+h][j]]=[a[i+h][j],a[i][j]]}}
+ return a}
+const stdMagic=n=>n%2?odd(n):n%4===0?dEven(n):sEven(n);
+const target=(mode,n)=>mode==='hard'?n*(n*n+1)/2:n*(n+1)/2;
+function isMagic(a,M){const n=a.length;let d1=0,d2=0;
+ for(let i=0;i<n;i++){let r=0,c=0;for(let j=0;j<n;j++){r+=a[i][j];c+=a[j][i]}if(r!==M||c!==M)return false;d1+=a[i][i];d2+=a[i][n-1-i]}
+ return d1===M&&d2===M}
+function sym(a,t){let b=a.map(r=>r.slice());if(t&4)b=b.map(r=>r.reverse());
+ for(let k=0;k<(t&3);k++)b=b[0].map((_,j)=>b.map(r=>r[j]).reverse());return b}
+function makeSolution(mode,n){
+ const M=target(mode,n),max=mode==='hard'?n*n:n;
+ const base=mode==='hard'?stdMagic(n):n===3?[[2,3,1],[1,2,3],[3,1,2]]:LAT[n].split('/').map(r=>[...r].map(Number));
+ let a=sym(base,rnd(8));
+ if(rnd(2))a=a.map(r=>r.map(v=>max+1-v));
+ for(let t=0;t<30;t++){let b;
+  if(mode==='easy'){const p=shuffle(range(n).map(i=>i+1));b=a.map(r=>r.map(v=>p[v-1]))}
+  else{const p=shuffle(range(n)),q=shuffle(range(n));b=a.map(r=>r.map(v=>p[Math.floor((v-1)/n)]*n+q[(v-1)%n]+1))}
+  if(isMagic(b,M)){a=b;break}}
+ return isMagic(a,M)?a:base}
+
+/* ---------- 저장소 (Firebase) ---------- */
+const FIREBASE_CONFIG={
+ apiKey:"AIzaSyB8H_SepZjra0iXkxe9qYfQ7CmATAQbGvo",
+ authDomain:"gods-exam.firebaseapp.com",
+ projectId:"gods-exam",
+ storageBucket:"gods-exam.firebasestorage.app",
+ messagingSenderId:"523186028658",
+ appId:"1:523186028658:web:6087f1795e3b59443782eb",
+ measurementId:"G-82M6RHNG4S"
+};
+const FB='https://www.gstatic.com/firebasejs/13.3.0/';
+let fb=null;
+const fbReady=(async()=>{try{
+ const [{initializeApp},A,F]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
+ const app=initializeApp(FIREBASE_CONFIG);fb={A,F,auth:A.getAuth(app),db:F.getFirestore(app)};return fb}
+ catch(e){console.error('Firebase 초기화 실패',e);return null}})();
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem('ms_'+k)||'null')}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem('ms_'+k,JSON.stringify(v))}catch(e){}};
+async function load(k){const loc=lsGet(k);if(k==='guest'||!fb)return loc;
+ try{const s=await fb.F.getDoc(fb.F.doc(fb.db,'users',k));
+  if(s.exists()){const rem=s.data();if(!loc||(rem.updated||0)>=(loc.updated||0))return rem}}catch(e){console.error(e)}
+ return loc}
+let saving=Promise.resolve();
+function save(k,data){data.updated=Date.now();lsSet(k,data);if(k==='guest'||!fb)return;
+ const body=JSON.parse(JSON.stringify(data));
+ saving=saving.then(()=>fb.F.setDoc(fb.F.doc(fb.db,'users',k),body)).catch(e=>{console.error(e);toast('서버 저장에 실패했어요. 이 기기에는 저장됐어요.')})}
+fbReady.then(f=>{$('#storeNote').textContent=f?'Google로 로그인하면 기록이 서버에 저장돼서 다른 기기에서도 이어서 할 수 있어요.':'Firebase를 불러오지 못했어요. 지금은 게스트로만 할 수 있어요.';
+ if(f)f.A.onAuthStateChanged(f.auth,u=>{if(u&&!P)enterUser(u)})});
+/* ---------- 상태 ---------- */
+let P=null,PK=null,mode='easy',G=null,tick=null;
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)};
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const show=v=>{for(const id of['vLogin','vHome','vGame'])$('#'+id).classList.toggle('hide',id!==v);if(v!=='vGame')stopTimer()};
+const open=m=>$(m).classList.remove('hide'),close=m=>$(m).classList.add('hide');
+
+/* ---------- 로그인 ---------- */
+let entering=false;
+async function enterUser(u){if(entering||PK===u.uid)return;entering=true;
+ try{const k=u.uid;let p=await load(k);const isNew=!p;
+  if(!p)p={nick:u.displayName||'플레이어',prog:{easy:{},hard:{}},created:Date.now()};
+  P=p;PK=k;const help=!p.seenHelp;p.seenHelp=true;if(help||isNew)save(k,p);
+  toast(isNew?'처음 오셨네요, 환영해요':p.nick+'님, 다시 오셨네요');enterHome(help)}
+ finally{entering=false}}
+$('#googleBtn').addEventListener('click',async()=>{const msg=$('#loginMsg');msg.textContent='';
+ const f=await fbReady;if(!f){msg.textContent='Firebase 설정을 확인해 주세요.';return}
+ try{const r=await f.A.signInWithPopup(f.auth,new f.A.GoogleAuthProvider());await enterUser(r.user)}
+ catch(e){const c=e&&e.code;msg.textContent=c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'로그인 창이 닫혔어요. 다시 눌러 주세요.':
+  c==='auth/popup-blocked'?'팝업이 차단됐어요. 팝업을 허용한 뒤 다시 눌러 주세요.':
+  c==='auth/unauthorized-domain'?'이 주소가 Firebase 승인된 도메인에 없어요.':'로그인에 실패했어요 ('+(c||'알 수 없는 오류')+')'}});
+$('#guestBtn').addEventListener('click',()=>{P=lsGet('guest')||{nick:'게스트',guest:true,prog:{easy:{},hard:{}}};PK='guest';
+ const help=!P.seenHelp;P.seenHelp=true;save('guest',P);enterHome(help)});
+$('#outBtn').addEventListener('click',async()=>{if(PK!=='guest'&&fb){try{await fb.A.signOut(fb.auth)}catch(e){}}
+ P=null;PK=null;$('#who').textContent='';$('#outBtn').classList.add('hide');show('vLogin')});
+function enterHome(help){$('#who').textContent=P.nick+(P.guest?' (이 기기)':'');$('#outBtn').classList.remove('hide');renderHome();show('vHome');if(help)open('#helpM')}
+
+/* ---------- 스테이지 목록 ---------- */
+const unlocked=(m,n)=>n===SIZES[0]||!!P.prog[m][n-1];
+function renderHome(){
+ $('#hello').textContent=P.nick+'님의 시험';
+ $('#mEasy').classList.toggle('on',mode==='easy');$('#mHard').classList.toggle('on',mode==='hard');
+ const pr=P.prog[mode],done=SIZES.filter(n=>pr[n]).length;
+ $('#progBar').style.width=(done/SIZES.length*100)+'%';
+ $('#progTxt').textContent=(mode==='easy'?'이지':'하드')+' 모드 '+SIZES.length+'개 중 '+done+'개 통과';
+ $('#stages').innerHTML=SIZES.map(n=>{const r=pr[n],lock=!unlocked(mode,n);
+  return '<button class="st'+(r?' done':'')+(lock?' lock':'')+'" data-n="'+n+'"'+(lock?' aria-disabled="true"':'')+'>'+
+  '<span class="num">'+n+'×'+n+'</span><small>목표 합 '+target(mode,n)+'</small>'+
+  '<small>'+(r?'최고 '+fmt(r.best)+(r.sec!==undefined?' · 최근 '+fmt(r.sec):'')+' · '+r.clears+'회':lock?'이전 스테이지를 통과하세요':'도전 가능')+'</small></button>'}).join('')}
+$('#stages').addEventListener('click',e=>{const b=e.target.closest('.st');if(!b)return;const n=+b.dataset.n;
+ if(!unlocked(mode,n)){toast((n-1)+'×'+(n-1)+'을 먼저 통과하세요');return}startGame(n)});
+$('#mEasy').addEventListener('click',()=>{mode='easy';renderHome()});
+$('#mHard').addEventListener('click',()=>{mode='hard';renderHome()});
+
+/* ---------- 게임 ---------- */
+function setupView(){const n=G.n;
+ $('#gTitle').textContent=(G.mode==='easy'?'이지 ':'하드 ')+n+'×'+n;$('#gTarget').textContent=G.M;
+ const b=$('#board');b.style.setProperty('--n',n);
+ b.style.setProperty('--fs',G.mode==='hard'?(n>=7?'clamp(13px,3.6vw,22px)':'clamp(16px,'+(26/n*1.6)+'vw,30px)'):'clamp(16px,'+(26/n*1.8)+'vw,34px)');
+ show('vGame');stopTimer();$('#gTime').textContent=fmt(G.sec);render()}
+function showSolved(n,r){
+ G={mode,n,M:target(mode,n),max:mode==='hard'?n*n:n,sol:r.board.slice(),given:r.board.map((_,i)=>r.fixed.includes(i)),val:r.board.slice(),
+  sel:-1,hist:[],hints:r.hints||0,sec:r.sec??r.best,done:true};
+ $('#gNote').textContent='통과했던 풀이 그대로예요. 다시 도전하려면 새 문제를 누르세요. 풀지 못하고 나가면 이 풀이가 그대로 남아요.';
+ setupView()}
+function startGame(n,fresh){
+ const r=P.prog[mode][n];if(!fresh&&r&&r.board){showSolved(n,r);return}
+ const sol=makeSolution(mode,n).flat(),N=n*n,ones=range(N).filter(i=>sol[i]===1),one=ones[rnd(ones.length)];
+ G={mode,n,M:target(mode,n),max:mode==='hard'?N:n,sol,given:sol.map((_,i)=>i===one),val:sol.map((v,i)=>i===one?1:0),
+  sel:-1,hist:[],hints:0,sec:0,done:false};
+ G.sel=G.val.indexOf(0);
+ $('#gNote').textContent=(mode==='easy'?'1~'+n+'을 각각 '+n+'번씩 써요.':'1~'+N+'을 한 번씩 써요.')+' 처음에는 1 하나만 놓여 있어요. 힌트는 한 번만 쓸 수 있어요.';
+ setupView();
+ tick=setInterval(()=>{if(!G.done){G.sec++;$('#gTime').textContent=fmt(G.sec)}},1000)}
+function stopTimer(){if(tick){clearInterval(tick);tick=null}}
+function lineSums(){const {n,val}=G,r=[],c=[];let d1=0,d2=0,f1=true,f2=true;const rf=[],cf=[];
+ for(let i=0;i<n;i++){let rs=0,cs=0,ra=true,ca=true;for(let j=0;j<n;j++){const a=val[i*n+j],b=val[j*n+i];rs+=a;cs+=b;if(!a)ra=false;if(!b)ca=false}
+  r.push(rs);c.push(cs);rf.push(ra);cf.push(ca);d1+=val[i*n+i];d2+=val[i*n+n-1-i];if(!val[i*n+i])f1=false;if(!val[i*n+n-1-i])f2=false}
+ return{r,c,rf,cf,d1,d2,f1,f2}}
+const cls=(s,full)=>full&&s===G.M?' ok':(s>G.M||(full&&s!==G.M))?' bad':'';
+function render(){const {n,val,given,sel}=G,S=lineSums(),sr=sel>=0?Math.floor(sel/n):-1,sc=sel>=0?sel%n:-1;let h='';
+ for(let i=0;i<n;i++){for(let j=0;j<n;j++){const k=i*n+j,v=val[k];
+  h+='<button class="c'+(given[k]?' g':v?' u':'')+(k===sel?' sel':(i===sr||j===sc)?' hl':'')+'" data-k="'+k+'" aria-label="'+(i+1)+'행 '+(j+1)+'열">'+(v||'')+'</button>'}
+  h+='<span class="lab'+cls(S.r[i],S.rf[i])+'">'+S.r[i]+'</span>'}
+ for(let j=0;j<n;j++)h+='<span class="lab colrow'+cls(S.c[j],S.cf[j])+'">'+S.c[j]+'</span>';
+ h+='<span></span>';$('#board').innerHTML=h;
+ const d1=$('#d1'),d2=$('#d2');d1.className='lab'+cls(S.d1,S.f1);d1.textContent='↘\uFE0E 대각선 '+S.d1;d2.className='lab'+cls(S.d2,S.f2);d2.textContent='↙\uFE0E 대각선 '+S.d2;
+ renderPad();renderTools()}
+function renderTools(){const d=G.done;$('#tUndo').disabled=d;$('#tErase').disabled=d;$('#tHint').disabled=d||G.hints>0;$('#tHint').textContent=G.hints>0?'힌트 사용함':'힌트 (1회)'}
+function counts(){const c=Array(G.max+1).fill(0);for(const v of G.val)if(v)c[v]++;return c}
+function renderPad(){if(G.done){$('#pad').innerHTML='';return}const c=counts(),cap=G.mode==='hard'?1:G.n;let h='';
+ if(G.mode==='easy')for(let v=1;v<=G.n;v++){const left=cap-c[v];h+='<button data-v="'+v+'"'+(left<=0?' disabled':'')+'>'+v+'<small>'+left+'</small></button>'}
+ else for(let v=1;v<=G.max;v++)if(!c[v])h+='<button data-v="'+v+'">'+v+'</button>';
+ $('#pad').innerHTML=h||'<p class="note padmsg">모든 숫자를 다 썼어요. 합이 안 맞는 줄을 고쳐 보세요.</p>'}
+function place(k,v,rec=true){if(G.done||k<0||G.given[k])return;const old=G.val[k];if(old===v)return;
+ if(rec)G.hist.push([k,old]);G.val[k]=v;
+ if(v){const nx=nextEmpty(k);if(nx>=0)G.sel=nx}
+ render();if(v){const el=$('#board').querySelector('[data-k="'+k+'"]');if(el)el.classList.add('pop')}
+ check()}
+function nextEmpty(k){const N=G.val.length;for(let s=1;s<=N;s++){const t=(k+s)%N;if(!G.val[t])return t}return -1}
+$('#board').addEventListener('click',e=>{const c=e.target.closest('.c');if(!c||G.done)return;const k=+c.dataset.k;if(G.given[k])return;G.sel=k;render()});
+$('#pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(G.done){toast('이미 푼 문제예요. 새 문제를 눌러 다시 도전하세요');return}
+ if(G.sel<0||G.given[G.sel]){toast('먼저 빈칸을 고르세요');return}place(G.sel,+b.dataset.v)});
+$('#tErase').addEventListener('click',()=>{if(G.sel>=0&&G.val[G.sel]&&!G.given[G.sel])place(G.sel,0)});
+$('#tUndo').addEventListener('click',()=>{const h=G.hist.pop();if(!h){toast('되돌릴 게 없어요');return}G.sel=h[0];place(h[0],h[1],false)});
+$('#tNew').addEventListener('click',()=>startGame(G.n,true));
+$('#tHint').addEventListener('click',()=>{if(G.done)return;
+ if(G.hints>0){toast('힌트는 게임당 한 번만 쓸 수 있어요');return}
+ const cand=range(G.val.length).filter(k=>!G.given[k]&&G.val[k]!==G.sol[k]);if(!cand.length)return;
+ const k=cand.includes(G.sel)?G.sel:cand[rnd(cand.length)],v=G.sol[k],cap=G.mode==='hard'?1:G.n;
+ if(counts()[v]>=cap){const w=range(G.val.length).find(i=>!G.given[i]&&i!==k&&G.val[i]===v&&G.sol[i]!==v);if(w!==undefined){G.hist.push([w,v]);G.val[w]=0}}
+ G.hints++;G.given[k]=true;G.val[k]=v;G.hist=G.hist.filter(h=>h[0]!==k);G.sel=nextEmpty(k);render();toast('힌트로 한 칸을 채웠어요');check()});
+document.addEventListener('keydown',e=>{if($('#vGame').classList.contains('hide')||!G||G.done)return;const n=G.n;
+ const mv={ArrowUp:-n,ArrowDown:n,ArrowLeft:-1,ArrowRight:1}[e.key];
+ if(mv!==undefined){e.preventDefault();G.sel=Math.min(n*n-1,Math.max(0,(G.sel<0?0:G.sel)+mv));render();return}
+ if(e.key==='Backspace'||e.key==='Delete'){if(G.sel>=0&&!G.given[G.sel])place(G.sel,0);return}
+ if(G.mode==='easy'&&/^[1-9]$/.test(e.key)&&+e.key<=n){const v=+e.key;if(counts()[v]<n&&G.sel>=0)place(G.sel,v)}});
+function check(){if(G.val.some(v=>!v))return;const a=range(G.n).map(i=>G.val.slice(i*G.n,i*G.n+G.n));if(!isMagic(a,G.M)){toast('다 채웠지만 합이 안 맞는 줄이 있어요');return}
+ G.done=true;stopTimer();const pr=P.prog[G.mode],r=pr[G.n],first=!r;
+ const best=r?Math.min(r.best,G.sec):G.sec;pr[G.n]={best,clears:(r?r.clears:0)+1,sec:G.sec,hints:G.hints,board:G.val.slice(),fixed:range(G.val.length).filter(i=>G.given[i])};render();if(PK)save(PK,P);
+ $('#winSub').textContent=(G.mode==='easy'?'이지 ':'하드 ')+G.n+'×'+G.n+(first?' 첫 통과':' 다시 통과');
+ $('#winTime').textContent=fmt(G.sec);
+ $('#winInfo').textContent='최고 기록 '+fmt(best)+(G.hints?' · 힌트 '+G.hints+'번':' · 힌트 없이')+(P.guest?' · 게스트 기록은 이 기기에만 저장돼요':'');
+ const nx=SIZES[SIZES.indexOf(G.n)+1];$('#winNext').classList.toggle('hide',!nx);
+ $('#winNext').textContent=nx?nx+'×'+nx+' 도전 →':'';open('#winM')}
+$('#winNext').addEventListener('click',()=>{close('#winM');startGame(G.n+1)});
+$('#winList').addEventListener('click',()=>{close('#winM');renderHome();show('vHome')});
+$('#backBtn').addEventListener('click',()=>{renderHome();show('vHome')});
+$('#helpBtn').addEventListener('click',()=>open('#helpM'));
+$('#helpClose').addEventListener('click',()=>close('#helpM'));
+for(const m of['#helpM','#winM'])$(m).addEventListener('click',e=>{if(e.target===e.currentTarget&&m==='#helpM')close(m)});
+}
+</script>
+</body>
+</html>
