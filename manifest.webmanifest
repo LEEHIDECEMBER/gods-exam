@@ -1,6 +1,6 @@
 {
-  "name": "신의 시험",
-  "short_name": "신의 시험",
+  "name": "데블스게임",
+  "short_name": "데블스게임",
   "start_url": "./",
   "scope": "./",
   "display": "browser",

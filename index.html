@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>신의 시험</title>
-<meta name="apple-mobile-web-app-title" content="신의 시험">
-<meta name="application-name" content="신의 시험">
+<title>데블스게임</title>
+<meta name="apple-mobile-web-app-title" content="데블스게임">
+<meta name="application-name" content="데블스게임">
 <meta name="theme-color" content="#b8322a">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -23,7 +23,8 @@
 --bg:light-dark(#fbfaf7,#141113);--ink:light-dark(#1f1a1a,#efe9e4);--mute:light-dark(#6b6260,#a79e9a);
 --lac:light-dark(#b8322a,#9c2a24);--lacd:light-dark(#7d1f1b,#5e1915);
 --tile:light-dark(#d6e6de,#26332f);--tile2:light-dark(#c3d9ce,#31423d);--given:light-dark(#efe7d6,#3a3330);
---blue:light-dark(#245a8c,#6ea6dc);--bad:light-dark(#c4362a,#ff7a66);--card:light-dark(#ffffff,#1d191b);--line:light-dark(#e3dcd3,#342d2e)}
+--blue:light-dark(#245a8c,#6ea6dc);--bad:light-dark(#c4362a,#ff7a66);--card:light-dark(#ffffff,#1d191b);--line:light-dark(#e3dcd3,#342d2e);
+--p0:light-dark(#c0392b,#e0604f);--p1:light-dark(#245a8c,#5b93d0);--p2:light-dark(#2f8a68,#4fb38c);--p3:light-dark(#d39b2a,#e6b44c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
@@ -47,7 +48,8 @@ input{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:10p
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .msg{min-height:22px;font-size:14px;color:var(--bad);margin:8px 0 0}
 .note{font-size:13px;color:var(--mute);margin-top:14px}
-.hero h2{font-size:clamp(30px,6vw,42px);text-wrap:balance}
+.hero h2{font-size:clamp(30px,6vw,42px);text-wrap:balance;word-break:keep-all}
+body{word-break:keep-all}
 .hero p{color:var(--mute);margin:10px 0 18px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--tile);border-radius:14px;padding:4px;margin:18px 0 6px}
 .seg button{min-height:52px;border-radius:11px;font-size:16px;line-height:1.2}
@@ -105,21 +107,47 @@ input{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:10p
 .big{font-size:44px;color:var(--blue)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;word-break:keep-all;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;z-index:10;opacity:0;transition:opacity .3s;pointer-events:none}
 .toast.on{opacity:1}
+.hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:18px}
+.gcard{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;gap:16px;align-items:center;min-height:128px;box-shadow:0 2px 0 var(--line)}
+.gcard svg{width:92px;height:92px;flex:none}
+.gcard h3{font-size:26px}.gcard p{margin:6px 0 0;color:var(--mute);font-size:14px;line-height:1.45}
+.gcard .pg{display:inline-block;margin-top:8px;background:var(--tile);border-radius:99px;padding:3px 10px;font-size:13px;color:var(--ink)}
+.backrow{margin-bottom:6px}
+.seg.s3{grid-template-columns:repeat(3,1fr)}
+.stages.sm{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.st.sm{min-height:66px;padding:8px;align-items:center;justify-content:center;text-align:center;gap:2px}
+.st.sm .num{font-size:22px}.st.sm small{font-size:11px}
+.st.sm.done::after{content:"";width:10px;height:10px;padding:0;top:7px;right:7px}
+.st.sm.lock::after{content:""}
+.symwrap{display:flex;flex-direction:column;align-items:center}
+.symboard{width:min(100%,520px);display:block;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--card);border:1.5px solid var(--line);border-radius:14px}
+.symboard .gl{stroke:var(--line);stroke-width:.03}
+.symboard .pc{cursor:grab}
+.symboard .ol{fill:none;stroke:rgba(0,0,0,.35);stroke-width:.05;stroke-linejoin:round}
+.symboard .pc.sel .ol{stroke:var(--ink);stroke-width:.1}
+.symboard .ov{fill:var(--bad);opacity:.75}
+.symboard .mm{fill:#fff;opacity:.45}
+.symboard .ax{stroke:var(--ink);stroke-width:.06;stroke-dasharray:.25 .18;opacity:.55}
+.symboard .ax.win{stroke:var(--blue);opacity:1;stroke-width:.09}
+.status{min-height:24px;margin:10px 0 0;font-size:15px;text-align:center;word-break:keep-all}
+.status.ok{color:var(--blue)}.status.bad{color:var(--bad)}
+.tools.t3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tools button:disabled{opacity:.4;cursor:default}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:600px){.top h1{font-size:20px}.top .sub,#who{display:none}.board{--lab:34px}.ghead h2{font-size:24px}}
 </style>
 </head>
 <body>
 <header class="top">
- <h1>신의 시험<span class="sub"> · 마방진</span></h1>
+ <h1>데블스게임</h1>
  <small id="who"></small>
  <button class="tb" id="helpBtn">게임 방법</button>
  <button class="tb hide" id="outBtn">로그아웃</button>
 </header>
 <main>
  <section id="vLogin">
-  <div class="hero"><h2>숫자를 새겨<br>신의 시험을 통과하라</h2>
-  <p>가로·세로·대각선의 합이 모두 같아지게 빈칸을 채우는 퍼즐이에요. 3×3부터 9×9까지 차례로 깨 나가세요.</p></div>
+  <div class="hero"><h2>데블스 플랜의<br>두뇌 게임에 도전하라</h2>
+  <p>마방진으로 푸는 <b>신의 시험</b>과 조각을 맞춰 좌우 대칭을 만드는 <b>대칭 퍼즐</b>을 스테이지로 깨 나가요.</p></div>
   <div class="card" id="loginCard">
    <button class="btn wide" type="button" id="googleBtn">Google 계정으로 시작하기</button>
    <p class="msg" id="loginMsg"></p>
@@ -128,7 +156,55 @@ input{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:10p
   </div>
  </section>
 
+ <section id="vHub" class="hide">
+  <div class="hero"><h2 id="hubHello">어떤 게임을 할까요?</h2></div>
+  <div class="hub">
+   <button class="gcard" id="goMagic">
+    <svg viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" rx="16" fill="var(--lac)"/>
+     <g fill="var(--tile)"><rect x="12" y="12" width="20" height="20" rx="4"/><rect x="36" y="12" width="20" height="20" rx="4"/><rect x="60" y="12" width="20" height="20" rx="4"/><rect x="12" y="36" width="20" height="20" rx="4"/><rect x="60" y="36" width="20" height="20" rx="4"/><rect x="12" y="60" width="20" height="20" rx="4"/><rect x="36" y="60" width="20" height="20" rx="4"/><rect x="60" y="60" width="20" height="20" rx="4"/></g>
+     <rect x="36" y="36" width="20" height="20" rx="4" fill="var(--given)"/><text x="46" y="52" text-anchor="middle" font-family="Black Han Sans" font-size="16" fill="var(--ink)">1</text></svg>
+    <span><h3>신의 시험</h3><p>가로·세로·대각선의 합이 모두 같은 마방진을 완성하세요.</p><span class="pg" id="hubMagic"></span></span>
+   </button>
+   <button class="gcard" id="goSym">
+    <svg viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" rx="16" fill="var(--tile)"/>
+     <polygon points="46,14 46,46 26,46" fill="var(--p0)"/><polygon points="46,14 66,46 46,46" fill="var(--p1)"/>
+     <rect x="30" y="46" width="16" height="28" fill="var(--p2)"/><rect x="46" y="46" width="16" height="28" fill="var(--p3)"/>
+     <line x1="46" y1="6" x2="46" y2="86" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4" opacity=".6"/></svg>
+    <span><h3>대칭 퍼즐</h3><p>조각을 돌리고 붙여서 좌우 대칭 도형을 만드세요.</p><span class="pg" id="hubSym"></span></span>
+   </button>
+  </div>
+ </section>
+
+ <section id="vSymHome" class="hide">
+  <div class="backrow"><button class="chip" id="symHub">← 게임 선택</button></div>
+  <div class="hero"><h2>대칭 퍼즐</h2></div>
+  <div class="seg s3" role="tablist">
+   <button data-lv="easy" class="on"><b>이지</b>조각 2개</button>
+   <button data-lv="medium"><b>미디움</b>조각 3개</button>
+   <button data-lv="hard"><b>하드</b>조각 4개</button>
+  </div>
+  <div class="prog"><i id="symBar" style="width:0"></i></div>
+  <small id="symTxt" style="color:var(--mute)"></small>
+  <div class="stages sm" id="symStages"></div>
+ </section>
+
+ <section id="vSymGame" class="hide">
+  <div class="ghead">
+   <button class="chip" id="symBack">← 목록</button>
+   <h2 id="sTitle"></h2>
+   <span class="chip" id="sTime">0:00</span>
+  </div>
+  <div class="symwrap">
+   <svg class="symboard" id="symBoard" viewBox="0 0 10 12"></svg>
+   <p class="status" id="sStatus"></p>
+   <div class="tools t3" style="width:min(100%,520px)">
+    <button id="sRot">↻ 회전</button><button id="sReset">처음 배치로</button><button id="sHelp">규칙 보기</button>
+   </div>
+  </div>
+ </section>
+
  <section id="vHome" class="hide">
+  <div class="backrow"><button class="chip" id="magicHub">← 게임 선택</button></div>
   <div class="hero"><h2 id="hello">스테이지 선택</h2></div>
   <div class="seg" role="tablist">
    <button id="mEasy" class="on"><b>이지</b>1부터 n까지 반복 사용</button>
@@ -195,6 +271,43 @@ input{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:10p
  <div class="row" style="justify-content:center;margin-top:16px">
   <button class="btn alt" id="winList">스테이지 목록</button>
   <button class="btn" id="winNext">다음 스테이지 →</button>
+ </div>
+</div></div>
+<div class="shade hide" id="symHelpM"><div class="modal">
+ <h3>대칭 퍼즐 방법</h3>
+ <p>주어진 조각을 <b>모두</b> 써서 <b>좌우 대칭</b>인 도형 하나를 만들면 통과예요. 가운데 세로선을 기준으로 접었을 때 왼쪽과 오른쪽이 꼭 맞아야 해요.</p>
+ <svg viewBox="0 0 160 90" style="width:100%;max-width:300px;display:block;margin:10px 0" aria-hidden="true">
+  <rect x="0" y="0" width="160" height="90" rx="10" fill="var(--tile)"/>
+  <polygon points="80,12 80,42 50,42" fill="var(--p0)"/><polygon points="80,12 110,42 80,42" fill="var(--p1)"/>
+  <rect x="58" y="42" width="44" height="34" fill="var(--p2)"/>
+  <line x1="80" y1="4" x2="80" y2="86" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4" opacity=".6"/>
+ </svg>
+ <h4>규칙</h4>
+ <ul>
+  <li>조각끼리 <b>변이 맞닿아</b> 하나로 이어져야 해요. 꼭짓점만 닿으면 안 돼요.</li>
+  <li>조각이 겹치면 안 돼요.</li>
+  <li>조각은 90°씩 <b>돌릴 수 있지만 뒤집을 수는 없어요.</b></li>
+  <li>정답은 여러 가지일 수 있어요. 대칭만 맞으면 통과예요.</li>
+ </ul>
+ <h4>조작</h4>
+ <ul>
+  <li>조각을 끌어서 옮기면 칸에 맞춰 붙어요.</li>
+  <li>조각을 누르면 선택되고, 선택한 조각을 한 번 더 누르거나 <b>회전</b> 버튼을 누르면 돌아가요.</li>
+  <li>조각이 모두 이어지면 점선으로 대칭선이 보여요. 이지에서는 대칭이 안 맞는 부분이 흐리게 표시돼요.</li>
+ </ul>
+ <h4>난이도</h4>
+ <p>이지는 조각 2개, 미디움은 3개, 하드는 4개예요. 난이도마다 20문제가 있고, 앞 문제를 풀어야 다음 문제가 열려요.</p>
+ <button class="btn wide" id="symHelpClose" style="margin-top:14px">알겠어요</button>
+</div></div>
+
+<div class="shade hide" id="symWinM"><div class="modal" style="text-align:center">
+ <h3>대칭 완성!</h3>
+ <p id="swSub"></p>
+ <p class="num big" id="swTime"></p>
+ <p id="swInfo" style="color:var(--mute)"></p>
+ <div class="row" style="justify-content:center;margin-top:16px">
+  <button class="btn alt" id="swList">문제 목록</button>
+  <button class="btn" id="swNext">다음 문제 →</button>
  </div>
 </div></div>
 <div class="toast" id="toast"></div>
@@ -268,7 +381,8 @@ fbReady.then(f=>{$('#storeNote').textContent=f?'Google로 로그인하면 기록
 let P=null,PK=null,mode='easy',G=null,tick=null;
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)};
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-const show=v=>{for(const id of['vLogin','vHome','vGame'])$('#'+id).classList.toggle('hide',id!==v);if(v!=='vGame')stopTimer()};
+const show=v=>{for(const id of['vLogin','vHub','vHome','vGame','vSymHome','vSymGame'])$('#'+id).classList.toggle('hide',id!==v);if(v!=='vGame')stopTimer();if(v!=='vSymGame')symStop();
+ $('#helpBtn').classList.toggle('hide',v==='vLogin'||v==='vHub');window.scrollTo(0,0)};
 const open=m=>$(m).classList.remove('hide'),close=m=>$(m).classList.add('hide');
 
 /* ---------- 로그인 ---------- */
@@ -276,8 +390,8 @@ let entering=false;
 async function enterUser(u){if(entering||PK===u.uid)return;entering=true;
  try{const k=u.uid;let p=await load(k);const isNew=!p;
   if(!p)p={nick:u.displayName||'플레이어',prog:{easy:{},hard:{}},created:Date.now()};
-  P=p;PK=k;const help=!p.seenHelp;p.seenHelp=true;if(help||isNew)save(k,p);
-  toast(isNew?'처음 오셨네요, 환영해요':p.nick+'님, 다시 오셨네요');enterHome(help)}
+  P=p;PK=k;if(isNew)save(k,p);
+  toast(isNew?'처음 오셨네요, 환영해요':p.nick+'님, 다시 오셨네요');enterHub()}
  finally{entering=false}}
 $('#googleBtn').addEventListener('click',async()=>{const msg=$('#loginMsg');msg.textContent='';
  const f=await fbReady;if(!f){msg.textContent='Firebase 설정을 확인해 주세요.';return}
@@ -286,10 +400,17 @@ $('#googleBtn').addEventListener('click',async()=>{const msg=$('#loginMsg');msg.
   c==='auth/popup-blocked'?'팝업이 차단됐어요. 팝업을 허용한 뒤 다시 눌러 주세요.':
   c==='auth/unauthorized-domain'?'이 주소가 Firebase 승인된 도메인에 없어요.':'로그인에 실패했어요 ('+(c||'알 수 없는 오류')+')'}});
 $('#guestBtn').addEventListener('click',()=>{P=lsGet('guest')||{nick:'게스트',guest:true,prog:{easy:{},hard:{}}};PK='guest';
- const help=!P.seenHelp;P.seenHelp=true;save('guest',P);enterHome(help)});
+ save('guest',P);enterHub()});
 $('#outBtn').addEventListener('click',async()=>{if(PK!=='guest'&&fb){try{await fb.A.signOut(fb.auth)}catch(e){}}
  P=null;PK=null;$('#who').textContent='';$('#outBtn').classList.add('hide');show('vLogin')});
-function enterHome(help){$('#who').textContent=P.nick+(P.guest?' (이 기기)':'');$('#outBtn').classList.remove('hide');renderHome();show('vHome');if(help)open('#helpM')}
+function enterHub(){P.prog=P.prog||{easy:{},hard:{}};P.sym=P.sym||{easy:{},medium:{},hard:{}};
+ $('#who').textContent=P.nick+(P.guest?' (이 기기)':'');$('#outBtn').classList.remove('hide');renderHub();show('vHub')}
+function renderHub(){$('#hubHello').textContent=P.nick+'님, 어떤 게임을 할까요?';
+ const m=['easy','hard'].reduce((a,k)=>a+SIZES.filter(n=>P.prog[k][n]).length,0);
+ const sy=['easy','medium','hard'].reduce((a,k)=>a+Object.keys(P.sym[k]).length,0);
+ $('#hubMagic').textContent='통과 '+m+' / '+SIZES.length*2;$('#hubSym').textContent='통과 '+sy+' / 60'}
+$('#goMagic').addEventListener('click',()=>{renderHome();show('vHome');if(!P.seenHelp){P.seenHelp=true;if(PK)save(PK,P);open('#helpM')}});
+$('#magicHub').addEventListener('click',()=>{renderHub();show('vHub')});
 
 /* ---------- 스테이지 목록 ---------- */
 const unlocked=(m,n)=>n===SIZES[0]||!!P.prog[m][n-1];
@@ -383,9 +504,116 @@ function check(){if(G.val.some(v=>!v))return;const a=range(G.n).map(i=>G.val.sli
 $('#winNext').addEventListener('click',()=>{close('#winM');startGame(G.n+1)});
 $('#winList').addEventListener('click',()=>{close('#winM');renderHome();show('vHome')});
 $('#backBtn').addEventListener('click',()=>{renderHome();show('vHome')});
-$('#helpBtn').addEventListener('click',()=>open('#helpM'));
+$('#helpBtn').addEventListener('click',()=>open($('#vSymHome').classList.contains('hide')&&$('#vSymGame').classList.contains('hide')?'#helpM':'#symHelpM'));
 $('#helpClose').addEventListener('click',()=>close('#helpM'));
 for(const m of['#helpM','#winM'])$(m).addEventListener('click',e=>{if(e.target===e.currentTarget&&m==='#helpM')close(m)});
+
+/* ---------- 대칭 퍼즐 ---------- */
+const SYM={"easy":[["000001102103011012110111112113","000001002003102103010011110113"],["001002100101102103110111112113","100101102103010011012013110111112113120123"],["000001002003100101102103010011110111112113","000001002003010011012013112113"],["001002102103010011110111112113021022120123","000001102103110111212213220223"],["101102011012110111112113120121122123","101102200201202203011012110111112113"],["001002010011012013112113020021022023","000001002003102103110111112113210213"],["101102010011110111112113021022120123","102103201202010011110111112113210213"],["000001002003010011012013112113120123","101102010011012013110113020021022023"],["100101102103202203010011110113","100101102103200201202203011012110111112113"],["002003201202010011012013110111112113210213","000001002003100101102103200201202203010013"],["000001002003100101102103010013110111212213","102103011012110113020021122123030031130133"],["101102110111112113020021120121122123","001002100101102103010011012013110113020021022023"],["101102011012110113020021022023122123030031130131","101102010011012013110113020021022023"],["002003010011012013110111112113020021022023","000001002003100101102103110111112113212213"],["102103010011012013110111112113020021022023120123","000001002003100101102103110111212213"],["100101102103202203010011110111112113212213","002003102103010011012013110111112113020023"],["000001002003102103010011012013110111112113020021120121","001002102103011012110111112113"],["001002010011012013020021022023120121122123030031","001002010011012013110111112113020023"],["001002102103202203110111210211212213","102103110111112113210211212213020021120123220223"],["101102110111112113021022120123030031130131132133","002003010011112113120121122123130131"]],"medium":[["000001002003100101102103200201202203110111","001002100101102103200203","001002102103110111112113120123"],["101102010011110111112113210211212213","101102010011012013110111112113","102103011012110111112113210213"],["002003010011012013112113020021022023120121122123","001002100101102103200203","001002010011012013112113"],["000001002003010011110111112113210213","001002100101102103010011012013110111","101102010011110111112113"],["000001002003010011012013112113","100101102103011012110113","000001100101102103200203110111210211212213"],["102103011012110111112113120123","001002102103010011012013110111112113020021","002003010011012013110111112113120123"],["000001002003100101102103110111212213","002003010011012013020021022023","002003010011110111112113120121122123222223"],["002003010011012013112113020021022023","000001100101102103200201202203","100101102103110111112113210213021022120123"],["002003010011012013020021022023","100101102103202203010011110111112113120121","001002100101102103010011012013112113"],["000001002003100101102103110111112113","000001002003100101102103200201202203210213","000001002003010011012013112113"],["101102201202110111112113210213020021022023120123","000001002003100103010013","001002100101102103011012110111112113"],["000001002003100101102103200201202203210211312313","002003010011110111112113210211212213220221","001002010011012013110111112113"],["000001002003102103010011012013110111020021022023","102103010011110111112113120121122123130131","102103011012110111112113120123"],["001002100101102103202203110111112113212213120123","000001100101102103202203110111210211","001002101102010011012013110113020021"],["000001002003102103110111","101102010011012013110111112113020021022023120123","100101102103011012110111112113020021120121122123"],["000001002003100101102103200201202203010011110113","100101102103011012110113","000001002003100101102103010011110111112113120123"],["000001002003100101102103110111112113120121122123","000001002003100101102103010011","000001002003100101102103010011012013110113"],["100101102103010011012013110113020021022023","000001002003010011012013020021120123","001002010011012013110111112113210211212213020021022023"],["000001002003101102200203010011012013110113","101102200201202203011012110111112113210211","101102010011012013110111112113210211212213310313"],["000001100101102103110111112113210213120121122123","100101102103110111112113021022120121122123","000001002003100103010011012013020021022023"]],"hard":[["000001002003100101102103202203210213","001002100103010011110113","000001002003010011012013112113120121","101102202203010011110111112113212213"],["000001100101102103202203210213","000001002003102103202203110111210213","001002010011012013112113020023","001002100101102103200203010011110111"],["000001002003102103010011012013020023","100101102103011012110111112113020021022023030033","002003010011012013020021022023","001002010011112113120121122123"],["102103110111112113021022120123030031032033","000001002003100101102103200203","201202010011110111112113210213","000001002003010011012013020021022023122123"],["001002010011012013020021022023","200201202203011012110111112113210213","101102010011012013110111112113210213","000001002003100101102103200201202203302303"],["000001002003100101102103202203","102103200201202203010011110111112113210211212213","001002100101102103010011012013110111112113","001002010011012013110113"],["000001002003010011012013020021022023030033","000001002003100103010011","000001002003100101102103011012110111112113","000001002003100101102103110111112113"],["100101102103012013110111112113212213020021120123","000001002003100101102103200203110111","102103110111112113020021022023120123","000001100101102103200201202203302303"],["101102200201202203011012110111112113210213120123","002003010011012013112113020021022023","102103010011110111112113212213220221222223322323","102103010011110111112113"],["000001002003100101102103010013","102103011012110111112113020021022023","101102200201202203010011012013110113210211020021022023","102103011012110113020021022023122123"],["002003010011012013112113020023120121222223230231","000001002003100101102103202203210213","001002010011012013020021022023","100101102103110111112113020021120121122123"],["000001100101102103010011012013110113","001002010011012013020021022023","002003101102200201202203010011012013110111112113","000001002003100101102103110111210211212213"],["001002100101102103200201202203110111210211212213","000001002003100101102103202203","001002010011012013112113020023120123","001002010011012013112113020021022023120123"],["000001102103110111112113120121","201202111112210211212213020021022023120123","101102110111112113212213021022120121122123220223130133","101102202203011012110111112113210211212213"],["000001100101102103200201202203302303","101102010011110111112113212213120121220221222223","101102011012110111112113212213120121220221222223","001002102103110111210211212213310313"],["102103010011012013110111112113020021122123","002003101102010011110111112113210211212213","000001100101102103010011110111112113120123","002003010011012013110111112113210211212213"],["001002102103010011012013110111112113020021120121","002003010011012013020021022023122123222223130131230233","000001002003100103010011110113","001002102103011012110111112113120121"],["001002100101102103110111212213220221222223322323","000001002003010011012013112113020021","002003010011012013110111112113020021120121122123130131","102103110111112113020021120123"],["101102200201202203302303011012110113210213020021022023","002003010011110111112113120121","000001002003010011012013112113020023120121222223","000001100101102103202203110111210213"],["001002100101102103010013110111112113120123","001002102103110111210211212213310313220221320321322323420423","000001100101102103202203110111","101102202203010011110111112113210211"]]};
+const SLV={easy:'이지',medium:'미디움',hard:'하드'},BW=10,BH=12;
+const dec=s=>{const r=[];for(let i=0;i<s.length;i+=3)r.push([+s[i],+s[i+1],+s[i+2]]);return r};
+const qNorm=qs=>{let mx=1e9,my=1e9;for(const[x,y]of qs){mx=Math.min(mx,x);my=Math.min(my,y)}return qs.map(([x,y,q])=>[x-mx,y-my,q])};
+const qRot=qs=>qNorm(qs.map(([x,y,q])=>[-y,x,(q+1)%4]));
+function qNbrs(x,y,q){const r=[[x,y,(q+1)%4],[x,y,(q+3)%4]];
+ if(q===0)r.push([x,y-1,2]);else if(q===2)r.push([x,y+1,0]);else if(q===1)r.push([x+1,y,3]);else r.push([x-1,y,1]);return r}
+function qPoly(x,y,q){const c=(x+.5)+','+(y+.5);
+ return[[x,y,x+1,y],[x+1,y,x+1,y+1],[x+1,y+1,x,y+1],[x,y+1,x,y]][q].reduce((s,v,i)=>s+(i%2?','+v:' '+v),'').trim()+' '+c}
+function outline(qs){const cnt=new Map();
+ for(const[x,y,q]of qs){const X=2*x,Y=2*y,C=[X+1,Y+1];const c=[[X,Y,X+2,Y],[X+2,Y,X+2,Y+2],[X+2,Y+2,X,Y+2],[X,Y+2,X,Y]][q];
+  for(const[a,b,c2,d]of[c,[c[2],c[3],...C],[...C,c[0],c[1]]]){const k=a<c2||(a===c2&&b<d)?[a,b,c2,d]:[c2,d,a,b];const kk=k.join(',');cnt.set(kk,(cnt.get(kk)||0)+1)}}
+ let p='';for(const[k,v]of cnt)if(v===1){const[a,b,c,d]=k.split(',').map(n=>n/2);p+='M'+a+' '+b+'L'+c+' '+d}return p}
+function shapes(base){const r=[base];for(let i=1;i<4;i++)r.push(qRot(r[i-1]));
+ return r.map(qs=>{let w=0,h=0;for(const[x,y]of qs){w=Math.max(w,x+1);h=Math.max(h,y+1)}
+  return{qs,w,h,poly:qs.map(([x,y,q])=>qPoly(x,y,q)),ol:outline(qs)}})}
+function srand(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+let symLv='easy',S=null,symTick=null;
+function symStop(){if(symTick){clearInterval(symTick);symTick=null}}
+function symUnlocked(lv,i){return i===0||!!P.sym[lv][i-1]}
+function renderSymHome(){
+ for(const b of document.querySelectorAll('#vSymHome .seg button'))b.classList.toggle('on',b.dataset.lv===symLv);
+ const rec=P.sym[symLv],done=Object.keys(rec).length;
+ $('#symBar').style.width=(done/20*100)+'%';$('#symTxt').textContent=SLV[symLv]+' 20문제 중 '+done+'개 통과';
+ $('#symStages').innerHTML=SYM[symLv].map((_,i)=>{const r=rec[i],lock=!symUnlocked(symLv,i);
+  return '<button class="st sm'+(r?' done':'')+(lock?' lock':'')+'" data-i="'+i+'"'+(lock?' aria-disabled="true"':'')+'><span class="num">'+(i+1)+'</span><small>'+(r?fmt(r.best):lock?'잠김':'도전')+'</small></button>'}).join('')}
+for(const b of document.querySelectorAll('#vSymHome .seg button'))b.addEventListener('click',()=>{symLv=b.dataset.lv;renderSymHome()});
+$('#symStages').addEventListener('click',e=>{const b=e.target.closest('.st');if(!b)return;const i=+b.dataset.i;
+ if(!symUnlocked(symLv,i)){toast(i+'번 문제를 먼저 풀어 주세요');return}symStart(i)});
+$('#goSym').addEventListener('click',()=>{renderSymHome();show('vSymHome');if(!P.seenSymHelp){P.seenSymHelp=true;if(PK)save(PK,P);open('#symHelpM')}});
+$('#symHub').addEventListener('click',()=>{renderHub();show('vHub')});
+$('#symBack').addEventListener('click',()=>{renderSymHome();show('vSymHome')});
+$('#symHelpClose').addEventListener('click',()=>close('#symHelpM'));$('#sHelp').addEventListener('click',()=>open('#symHelpM'));
+$('#symHelpM').addEventListener('click',e=>{if(e.target===e.currentTarget)close('#symHelpM')});
+function initialLayout(lv,i,pcs){const rnd=srand((lv.length*1000+i+1)*2654435761);
+ const placed=[];
+ for(const p of pcs){p.r=Math.floor(rnd()*4);const sh=p.sh[p.r];let best=null;
+  const cand=[];for(let y=0;y<=BH-sh.h;y++)for(let x=0;x<=BW-sh.w;x++)cand.push([x,y]);
+  for(let k=cand.length-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[cand[k],cand[j]]=[cand[j],cand[k]]}
+  for(const[x,y]of cand){if(placed.every(o=>x+sh.w+1<=o.x||o.x+o.w+1<=x||y+sh.h+1<=o.y||o.y+o.h+1<=y)){best=[x,y];break}}
+  if(!best)best=cand[0];p.x=best[0];p.y=best[1];placed.push({x:p.x,y:p.y,w:sh.w,h:sh.h})}}
+function symStart(i,fresh){const lv=symLv,rec=P.sym[lv][i];
+ const pcs=SYM[lv][i].map((s,k)=>({k,sh:shapes(dec(s)),r:0,x:0,y:0}));
+ S={lv,i,pcs,order:pcs.map((_,k)=>k),sel:-1,sec:0,done:false,drag:null};
+ if(!fresh&&rec&&rec.layout){rec.layout.forEach((l,k)=>{pcs[k].x=l[0];pcs[k].y=l[1];pcs[k].r=l[2]});S.done=true;S.sec=rec.sec??rec.best}
+ else initialLayout(lv,i,pcs);
+ $('#sTitle').textContent=SLV[lv]+' '+(i+1)+'번';$('#sTime').textContent=fmt(S.sec);
+ show('vSymGame');symRender();symStop();
+ if(!S.done)symTick=setInterval(()=>{if(!S.done){S.sec++;$('#sTime').textContent=fmt(S.sec)}},1000)}
+function occ(){const m=new Map();for(const p of S.pcs){for(const[x,y,q]of p.sh[p.r].qs){const k=(x+p.x)+','+(y+p.y)+','+q;m.set(k,(m.get(k)||0)+1)}}return m}
+function evaluate(){const m=occ(),keys=[...m.keys()],over=keys.filter(k=>m.get(k)>1);
+ const res={over,axis:null,miss:[],state:'apart'};
+ if(over.length){res.state='over';return res}
+ const S2=new Set(keys),st=[keys[0]],seen=new Set([keys[0]]);
+ while(st.length){const[x,y,q]=st.pop().split(',').map(Number);for(const n of qNbrs(x,y,q)){const k=n.join(',');if(S2.has(k)&&!seen.has(k)){seen.add(k);st.push(k)}}}
+ if(seen.size!==S2.size)return res;
+ let a=1e9,b=-1e9,t=1e9,u=-1e9;for(const k of keys){const[x,y]=k.split(',').map(Number);a=Math.min(a,x);b=Math.max(b,x);t=Math.min(t,y);u=Math.max(u,y)}
+ res.axis=[(a+b+1)/2,t,u+1];
+ res.miss=keys.filter(k=>{const[x,y,q]=k.split(',').map(Number);return!S2.has((a+b-x)+','+y+','+(q===1?3:q===3?1:q))});
+ res.state=res.miss.length?'asym':'win';return res}
+function symRender(){const ev=evaluate();let h='';
+ for(let x=1;x<BW;x++)h+='<line class="gl" x1="'+x+'" y1="0" x2="'+x+'" y2="'+BH+'"/>';
+ for(let y=1;y<BH;y++)h+='<line class="gl" x1="0" y1="'+y+'" x2="'+BW+'" y2="'+y+'"/>';
+ for(const k of S.order){const p=S.pcs[k],sh=p.sh[p.r];
+  h+='<g class="pc'+(k===S.sel?' sel':'')+'" data-k="'+k+'" transform="translate('+p.x+' '+p.y+')">'+
+   sh.poly.map(pt=>'<polygon points="'+pt+'" fill="var(--p'+k+')" stroke="var(--p'+k+')" stroke-width=".03"/>').join('')+'<path class="ol" d="'+sh.ol+'"/></g>'}
+ const qp=k=>{const[x,y,q]=k.split(',').map(Number);return qPoly(x,y,q)};
+ for(const k of ev.over)h+='<polygon class="ov" points="'+qp(k)+'"/>';
+ if(S.lv==='easy'&&ev.state==='asym')for(const k of ev.miss)h+='<polygon class="mm" points="'+qp(k)+'"/>';
+ if(ev.axis){const[ax,t,u]=ev.axis;h+='<line class="ax'+(ev.state==='win'?' win':'')+'" x1="'+ax+'" y1="'+Math.max(0,t-.6)+'" x2="'+ax+'" y2="'+Math.min(BH,u+.6)+'"/>'}
+ $('#symBoard').innerHTML=h;
+ const st=$('#sStatus'),msg={apart:'조각을 모두 변끼리 붙여 하나의 도형으로 만드세요.',over:'조각이 겹쳐 있어요.',asym:'모두 이어졌어요. 이제 좌우 대칭을 맞춰 보세요.',win:'좌우 대칭 완성!'};
+ st.textContent=S.done&&ev.state==='win'?'완성한 모양 그대로예요. 다시 하려면 아래 버튼을 누르세요.':msg[ev.state];
+ st.className='status'+(ev.state==='win'?' ok':ev.state==='over'?' bad':'');
+ $('#sRot').disabled=S.done||S.sel<0;$('#sReset').textContent=S.done?'다시 하기':'처음 배치로';
+ return ev}
+function clampP(p){const sh=p.sh[p.r];p.x=Math.max(0,Math.min(BW-sh.w,p.x));p.y=Math.max(0,Math.min(BH-sh.h,p.y))}
+function rotateP(k){const p=S.pcs[k],a=p.sh[p.r],cx=p.x+a.w/2,cy=p.y+a.h/2;p.r=(p.r+1)%4;const b=p.sh[p.r];
+ p.x=Math.round(cx-b.w/2);p.y=Math.round(cy-b.h/2);clampP(p)}
+function afterMove(){const ev=symRender();if(ev.state==='win'&&!S.done)symWin()}
+const svgPt=e=>{const sv=$('#symBoard'),pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(sv.getScreenCTM().inverse())};
+$('#symBoard').addEventListener('pointerdown',e=>{if(!S||S.done)return;const g=e.target.closest('.pc');if(!g)return;e.preventDefault();
+ const k=+g.dataset.k,p=S.pcs[k],pt=svgPt(e);S.order=S.order.filter(o=>o!==k).concat(k);
+ g.parentNode.appendChild(g);S.drag={k,sx:pt.x,sy:pt.y,ox:p.x,oy:p.y,g,moved:false};$('#symBoard').setPointerCapture(e.pointerId)});
+$('#symBoard').addEventListener('pointermove',e=>{const d=S&&S.drag;if(!d)return;const pt=svgPt(e),dx=pt.x-d.sx,dy=pt.y-d.sy;
+ if(Math.abs(dx)>.2||Math.abs(dy)>.2)d.moved=true;if(d.moved)d.g.setAttribute('transform','translate('+(d.ox+dx)+' '+(d.oy+dy)+')')});
+function endDrag(e){const d=S&&S.drag;if(!d)return;S.drag=null;const p=S.pcs[d.k];
+ if(d.moved){const pt=svgPt(e);p.x=Math.round(d.ox+pt.x-d.sx);p.y=Math.round(d.oy+pt.y-d.sy);clampP(p);S.sel=d.k}
+ else if(S.sel===d.k)rotateP(d.k);else S.sel=d.k;
+ afterMove()}
+$('#symBoard').addEventListener('pointerup',endDrag);
+$('#symBoard').addEventListener('pointercancel',()=>{if(S&&S.drag){S.drag=null;symRender()}});
+$('#sRot').addEventListener('click',()=>{if(S.done||S.sel<0)return;rotateP(S.sel);afterMove()});
+$('#sReset').addEventListener('click',()=>{if(S.done){symStart(S.i,true);return}initialLayout(S.lv,S.i,S.pcs);S.sel=-1;symRender()});
+document.addEventListener('keydown',e=>{if($('#vSymGame').classList.contains('hide')||!S||S.done||S.sel<0)return;const p=S.pcs[S.sel];
+ const mv={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+ if(mv){e.preventDefault();p.x+=mv[0];p.y+=mv[1];clampP(p);afterMove()}else if(e.key==='r'||e.key===' '){e.preventDefault();rotateP(S.sel);afterMove()}});
+function symWin(){S.done=true;symStop();S.sel=-1;const rec=P.sym[S.lv],r=rec[S.i],best=r?Math.min(r.best,S.sec):S.sec;
+ rec[S.i]={best,clears:(r?r.clears:0)+1,sec:S.sec,layout:S.pcs.map(p=>[p.x,p.y,p.r])};if(PK)save(PK,P);symRender();
+ $('#swSub').textContent=SLV[S.lv]+' '+(S.i+1)+'번'+(r?' 다시 통과':' 첫 통과');$('#swTime').textContent=fmt(S.sec);
+ $('#swInfo').textContent='최고 기록 '+fmt(best)+(P.guest?' · 게스트 기록은 이 기기에만 저장돼요':'');
+ const nx=S.i+1<SYM[S.lv].length;$('#swNext').classList.toggle('hide',!nx);
+ setTimeout(()=>open('#symWinM'),450)}
+$('#swNext').addEventListener('click',()=>{close('#symWinM');symLv=S.lv;symStart(S.i+1)});
+$('#swList').addEventListener('click',()=>{close('#symWinM');renderSymHome();show('vSymHome')});
 }
 </script>
 </body>
