@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>데블스게임</title>
 <meta name="apple-mobile-web-app-title" content="데블스게임">
@@ -184,6 +185,7 @@ body{word-break:keep-all}
    <p class="msg" id="loginMsg"></p>
    <div class="row"><button class="btn alt wide" type="button" id="guestBtn">게스트로 하기 (이 기기에만 저장)</button></div>
    <p class="note" id="storeNote">로그인 기능을 준비하는 중…</p>
+   <p class="note" style="margin-top:4px">버전 11.28-3</p>
   </div>
  </section>
 
@@ -521,7 +523,13 @@ async function load(k){const loc=lsGet(k);if(k==='guest'||!fb)return normP(loc);
 let saving=Promise.resolve();
 function save(k,data){data.updated=Date.now();lsSet(k,data);if(k==='guest'||!fb)return;
  const body=JSON.parse(JSON.stringify(data));
- saving=saving.then(()=>fb.F.setDoc(fb.F.doc(fb.db,'users',k),normP(body))).catch(e=>{console.error(e);toast('서버 저장에 실패했어요. 이 기기에는 저장됐어요.')})}
+ saving=saving.then(()=>fb.F.setDoc(fb.F.doc(fb.db,'users',k),fsSafe(normP(body)))).then(()=>{lastSaveErr=''}).catch(e=>{console.error(e);lastSaveErr=(e&&e.code||'')+' '+(e&&e.message||'');
+  toast('서버 저장 실패: '+((e&&e.code)||'알 수 없는 오류')+' (이 기기에는 저장됐어요)')})}
+let lastSaveErr='';
+/* 서버가 못 받는 값(배열 안의 배열, undefined, NaN)을 저장 가능한 형태로 바꾸기 */
+function fsSafe(v){if(Array.isArray(v))return v.map(x=>Array.isArray(x)?JSON.stringify(x):fsSafe(x));
+ if(v&&typeof v==='object'){const o={};for(const k in v){const x=v[k];if(x===undefined||k==='')continue;o[k]=fsSafe(x)}return o}
+ if(typeof v==='number'&&!isFinite(v))return null;return v}
 fbReady.then(f=>{$('#storeNote').textContent=f?'Google로 로그인하면 기록이 서버에 저장돼서 다른 기기에서도 이어서 할 수 있어요.':'Firebase를 불러오지 못했어요. 지금은 게스트로만 할 수 있어요.';
  if(f)f.A.onAuthStateChanged(f.auth,u=>{if(u&&!P)enterUser(u)})});
 /* ---------- 상태 ---------- */
@@ -797,7 +805,7 @@ async function rankShow(el,key,sec){el.textContent='순위 확인 중…';
   const better=b.data().count,total=t.data().count;
   el.textContent=isG?'내 최고 기록 '+fmt(mine)+' · 전체 '+total+'명 중 '+(better+1)+'위'+(improved&&total>1?' (기록 갱신!)':''):
    '이번 기록은 '+(total+1)+'명 중 '+(better+1)+'위예요. 게스트 기록은 순위에 남지 않아요.'}
- catch(e){console.error(e);el.textContent='순위를 불러오지 못했어요.'}}
+ catch(e){console.error(e);el.textContent='순위를 불러오지 못했어요 ('+((e&&e.code)||'오류')+').'}}
 for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('click',()=>close(b.dataset.close));
 for(const m of['#fenceHelpM','#codeHelpM'])$(m).addEventListener('click',e=>{if(e.target===e.currentTarget)close(m)});
 
