@@ -186,7 +186,7 @@ body{word-break:keep-all}
    <p class="note hide" id="envNote" style="background:var(--tile);color:var(--ink);padding:10px 12px;border-radius:10px;margin:6px 0 12px"></p>
    <div class="row"><button class="btn alt wide" type="button" id="guestBtn">게스트로 하기 (이 기기에만 저장)</button></div>
    <p class="note" id="storeNote">로그인 기능을 준비하는 중…</p>
-   <p class="note" style="margin-top:4px">버전 11.28-4</p>
+   <p class="note" style="margin-top:4px">버전 11.28-5</p>
   </div>
  </section>
 
@@ -511,20 +511,28 @@ const lsSet=(k,v)=>{try{localStorage.setItem('ms_'+k,JSON.stringify(v))}catch(e)
 function normP(p){if(!p)return p;const sy=p.sym||{};for(const lv in sy)for(const i in sy[lv]){const r=sy[lv][i];
  if(r&&Array.isArray(r.layout))r.layout=r.layout.map(l=>Array.isArray(l)?l.join(','):String(l)).join(';')}return p}
 /* 이 기기 기록과 서버 기록을 합치기: 어느 한쪽에만 있는 기록도 잃지 않게 */
+const GAMES=['prog','sym','fence','code'],FLAGS=['seenHelp','seenSymHelp','seenFenceHelp','seenCodeHelp'];
+function betterRec(x,y){if(!x)return y;if(!y)return x;const w=(x.best??1e9)<=(y.best??1e9)?x:y;
+ return Object.assign({},w,{best:Math.min(x.best??1e9,y.best??1e9),clears:Math.max(x.clears||0,y.clears||0)})}
+/* src의 기록을 target에 합치기(제자리 수정): 문제마다 더 좋은 기록을 남김 */
+function mergeInto(t,src){if(!src)return t;
+ for(const g of GAMES){if(!src[g])continue;t[g]=t[g]||{};
+  for(const lv in src[g]){t[g][lv]=t[g][lv]||{};for(const i in src[g][lv])t[g][lv][i]=betterRec(t[g][lv][i],src[g][lv][i])}}
+ for(const f of FLAGS)if(src[f])t[f]=true;return t}
 function mergeP(a,b){a=normP(a);b=normP(b);if(!a)return b;if(!b)return a;
- const newer=(a.updated||0)>=(b.updated||0)?a:b,older=newer===a?b:a,out=JSON.parse(JSON.stringify(newer));
- const better=(x,y)=>{if(!x)return y;if(!y)return x;const w=(x.best??1e9)<=(y.best??1e9)?x:y;return Object.assign({},w,{best:Math.min(x.best??1e9,y.best??1e9),clears:Math.max(x.clears||0,y.clears||0)})};
- for(const g of['prog','sym','fence','code']){if(!older[g])continue;out[g]=out[g]||{};
-  for(const lv in older[g]){out[g][lv]=out[g][lv]||{};for(const i in older[g][lv])out[g][lv][i]=better(out[g][lv][i],older[g][lv][i])}}
- for(const f of['seenHelp','seenSymHelp','seenFenceHelp','seenCodeHelp'])if(older[f])out[f]=true;
- return out}
+ const newer=(a.updated||0)>=(b.updated||0)?a:b,older=newer===a?b:a;
+ return mergeInto(JSON.parse(JSON.stringify(newer)),older)}
 async function load(k){const loc=lsGet(k);if(k==='guest'||!fb)return normP(loc);
  try{const s=await fb.F.getDoc(fb.F.doc(fb.db,'users',k));if(s.exists())return mergeP(loc,s.data())}catch(e){console.error(e)}
  return normP(loc)}
 let saving=Promise.resolve();
 function save(k,data){data.updated=Date.now();lsSet(k,data);if(k==='guest'||!fb)return;
- const body=JSON.parse(JSON.stringify(data));
- saving=saving.then(()=>fb.F.setDoc(fb.F.doc(fb.db,'users',k),fsSafe(normP(body)))).then(()=>{lastSaveErr=''}).catch(e=>{console.error(e);lastSaveErr=(e&&e.code||'')+' '+(e&&e.message||'');
+ /* 저장 직전에 서버 기록을 읽어 합친 뒤 저장: 다른 기기·창에서 푼 기록을 덮어쓰지 않음 */
+ saving=saving.then(async()=>{const ref=fb.F.doc(fb.db,'users',k);let remote=null;
+  try{const snap=await fb.F.getDoc(ref);if(snap.exists())remote=normP(snap.data())}catch(e){console.error(e)}
+  const cur=(P&&PK===k)?P:data;mergeInto(cur,remote);cur.updated=Date.now();lsSet(k,cur);
+  await fb.F.setDoc(ref,fsSafe(normP(JSON.parse(JSON.stringify(cur)))))})
+  .then(()=>{lastSaveErr=''}).catch(e=>{console.error(e);lastSaveErr=(e&&e.code||'')+' '+(e&&e.message||'');
   toast('서버 저장 실패: '+((e&&e.code)||'알 수 없는 오류')+' (이 기기에는 저장됐어요)')})}
 let lastSaveErr='';
 /* 서버가 못 받는 값(배열 안의 배열, undefined, NaN)을 저장 가능한 형태로 바꾸기 */
