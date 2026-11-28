@@ -504,14 +504,24 @@ const fbReady=(async()=>{try{
  catch(e){console.error('Firebase 초기화 실패',e);return null}})();
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem('ms_'+k)||'null')}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem('ms_'+k,JSON.stringify(v))}catch(e){}};
-async function load(k){const loc=lsGet(k);if(k==='guest'||!fb)return loc;
- try{const s=await fb.F.getDoc(fb.F.doc(fb.db,'users',k));
-  if(s.exists()){const rem=s.data();if(!loc||(rem.updated||0)>=(loc.updated||0))return rem}}catch(e){console.error(e)}
- return loc}
+/* 서버(Firestore)는 배열 안의 배열을 저장하지 못해서, 대칭 퍼즐 배치는 문자열로 바꿔 저장 */
+function normP(p){if(!p)return p;const sy=p.sym||{};for(const lv in sy)for(const i in sy[lv]){const r=sy[lv][i];
+ if(r&&Array.isArray(r.layout))r.layout=r.layout.map(l=>Array.isArray(l)?l.join(','):String(l)).join(';')}return p}
+/* 이 기기 기록과 서버 기록을 합치기: 어느 한쪽에만 있는 기록도 잃지 않게 */
+function mergeP(a,b){a=normP(a);b=normP(b);if(!a)return b;if(!b)return a;
+ const newer=(a.updated||0)>=(b.updated||0)?a:b,older=newer===a?b:a,out=JSON.parse(JSON.stringify(newer));
+ const better=(x,y)=>{if(!x)return y;if(!y)return x;const w=(x.best??1e9)<=(y.best??1e9)?x:y;return Object.assign({},w,{best:Math.min(x.best??1e9,y.best??1e9),clears:Math.max(x.clears||0,y.clears||0)})};
+ for(const g of['prog','sym','fence','code']){if(!older[g])continue;out[g]=out[g]||{};
+  for(const lv in older[g]){out[g][lv]=out[g][lv]||{};for(const i in older[g][lv])out[g][lv][i]=better(out[g][lv][i],older[g][lv][i])}}
+ for(const f of['seenHelp','seenSymHelp','seenFenceHelp','seenCodeHelp'])if(older[f])out[f]=true;
+ return out}
+async function load(k){const loc=lsGet(k);if(k==='guest'||!fb)return normP(loc);
+ try{const s=await fb.F.getDoc(fb.F.doc(fb.db,'users',k));if(s.exists())return mergeP(loc,s.data())}catch(e){console.error(e)}
+ return normP(loc)}
 let saving=Promise.resolve();
 function save(k,data){data.updated=Date.now();lsSet(k,data);if(k==='guest'||!fb)return;
  const body=JSON.parse(JSON.stringify(data));
- saving=saving.then(()=>fb.F.setDoc(fb.F.doc(fb.db,'users',k),body)).catch(e=>{console.error(e);toast('서버 저장에 실패했어요. 이 기기에는 저장됐어요.')})}
+ saving=saving.then(()=>fb.F.setDoc(fb.F.doc(fb.db,'users',k),normP(body))).catch(e=>{console.error(e);toast('서버 저장에 실패했어요. 이 기기에는 저장됐어요.')})}
 fbReady.then(f=>{$('#storeNote').textContent=f?'Google로 로그인하면 기록이 서버에 저장돼서 다른 기기에서도 이어서 할 수 있어요.':'Firebase를 불러오지 못했어요. 지금은 게스트로만 할 수 있어요.';
  if(f)f.A.onAuthStateChanged(f.auth,u=>{if(u&&!P)enterUser(u)})});
 /* ---------- 상태 ---------- */
@@ -527,7 +537,7 @@ let entering=false;
 async function enterUser(u){if(entering||PK===u.uid)return;entering=true;
  try{const k=u.uid;let p=await load(k);const isNew=!p;
   if(!p)p={nick:u.displayName||'플레이어',prog:{easy:{},hard:{}},created:Date.now()};
-  P=p;PK=k;if(isNew)save(k,p);
+  P=p;PK=k;save(k,p);
   toast(isNew?'처음 오셨네요, 환영해요':p.nick+'님, 다시 오셨네요');enterHub()}
  finally{entering=false}}
 $('#googleBtn').addEventListener('click',async()=>{const msg=$('#loginMsg');msg.textContent='';
@@ -536,7 +546,7 @@ $('#googleBtn').addEventListener('click',async()=>{const msg=$('#loginMsg');msg.
  catch(e){const c=e&&e.code;msg.textContent=c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'로그인 창이 닫혔어요. 다시 눌러 주세요.':
   c==='auth/popup-blocked'?'팝업이 차단됐어요. 팝업을 허용한 뒤 다시 눌러 주세요.':
   c==='auth/unauthorized-domain'?'이 주소가 Firebase 승인된 도메인에 없어요.':'로그인에 실패했어요 ('+(c||'알 수 없는 오류')+')'}});
-$('#guestBtn').addEventListener('click',()=>{P=lsGet('guest')||{nick:'게스트',guest:true,prog:{easy:{},hard:{}}};PK='guest';
+$('#guestBtn').addEventListener('click',()=>{P=normP(lsGet('guest'))||{nick:'게스트',guest:true,prog:{easy:{},hard:{}}};PK='guest';
  save('guest',P);enterHub()});
 $('#outBtn').addEventListener('click',async()=>{if(PK!=='guest'&&fb){try{await fb.A.signOut(fb.auth)}catch(e){}}
  P=null;PK=null;$('#who').textContent='';$('#outBtn').classList.add('hide');show('vLogin')});
@@ -705,7 +715,7 @@ function initialLayout(lv,i,pcs){const rnd=srand((lv.length*1000+i+1)*2654435761
 function symStart(i,fresh){const lv=symLv,rec=P.sym[lv][i];
  const pcs=SYM[lv][i].map((s,k)=>({k,sh:shapes(dec(s)),r:0,x:0,y:0}));
  S={lv,i,pcs,order:pcs.map((_,k)=>k),sel:-1,sec:0,done:false,drag:null};
- if(!fresh&&rec&&rec.layout){rec.layout.forEach((l,k)=>{pcs[k].x=l[0];pcs[k].y=l[1];pcs[k].r=l[2]});S.done=true;S.sec=rec.sec??rec.best}
+ if(!fresh&&rec&&rec.layout){const L=typeof rec.layout==='string'?rec.layout.split(';').map(t=>t.split(',').map(Number)):rec.layout;L.forEach((l,k)=>{pcs[k].x=l[0];pcs[k].y=l[1];pcs[k].r=l[2]});S.done=true;S.sec=rec.sec??rec.best}
  else initialLayout(lv,i,pcs);
  $('#sTitle').textContent=SLV[lv]+' '+(i+1)+'번';$('#sTime').textContent=fmt(S.sec);
  show('vSymGame');symRender();symStop();
@@ -762,7 +772,7 @@ document.addEventListener('keydown',e=>{if($('#vSymGame').classList.contains('hi
  const mv={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
  if(mv){e.preventDefault();p.x+=mv[0];p.y+=mv[1];clampP(p);afterMove()}else if(e.key==='r'||e.key===' '){e.preventDefault();rotateP(S.sel);afterMove()}});
 function symWin(){S.done=true;symStop();S.sel=-1;const rec=P.sym[S.lv],r=rec[S.i],best=r?Math.min(r.best,S.sec):S.sec;
- rec[S.i]={best,clears:(r?r.clears:0)+1,sec:S.sec,layout:S.pcs.map(p=>[p.x,p.y,p.r])};if(PK)save(PK,P);symRender();
+ rec[S.i]={best,clears:(r?r.clears:0)+1,sec:S.sec,layout:S.pcs.map(p=>p.x+','+p.y+','+p.r).join(';')};if(PK)save(PK,P);symRender();
  $('#swSub').textContent=SLV[S.lv]+' '+(S.i+1)+'번'+(r?' 다시 통과':' 첫 통과');$('#swTime').textContent=fmt(S.sec);
  $('#swInfo').textContent='최고 기록 '+fmt(best)+(P.guest?' · 게스트 기록은 이 기기에만 저장돼요':'');
  rankShow($('#swRank'),'sym-'+S.lv+'-'+S.i,S.sec);
