@@ -210,7 +210,7 @@ body{word-break:keep-all}
    <p class="note hide" id="envNote" style="background:var(--tile);color:var(--ink);padding:10px 12px;border-radius:10px;margin:6px 0 12px"></p>
    <div class="row"><button class="btn alt wide" type="button" id="guestBtn">게스트로 하기 (이 기기에만 저장)</button></div>
    <p class="note" id="storeNote">로그인 기능을 준비하는 중…</p>
-   <p class="note" style="margin-top:4px">버전 11.30-1</p>
+   <p class="note" style="margin-top:4px">버전 11.30-2</p>
   </div>
  </section>
 
@@ -548,6 +548,13 @@ body{word-break:keep-all}
  </ul>
  <button class="btn wide" data-close="#eqHelpM" style="margin-top:14px">알겠어요</button>
 </div></div>
+<div class="shade hide" id="migM"><div class="modal">
+ <h3>게스트 기록을 옮길까요?</h3>
+ <p>이 기기에서 게스트로 플레이한 기록이 있어요.</p>
+ <p class="rankline" id="migList"></p>
+ <p>옮기면 깬 스테이지, 완성한 상태, 최고 기록이 지금 로그인한 Google 계정에 합쳐져요. 계정에 이미 있는 기록과 겹치면 더 좋은 기록이 남아요. 게스트 기록은 순위에는 새로 등록되지 않아요.</p>
+ <div class="row" style="margin-top:14px"><button class="btn alt" id="migNo" style="flex:1">그대로 두기</button><button class="btn" id="migYes" style="flex:1">옮기기</button></div>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -656,8 +663,20 @@ async function enterUser(u){if(entering||PK===u.uid)return;entering=true;
  try{const k=u.uid;let p=await load(k);const isNew=!p;
   if(!p)p={nick:u.displayName||'플레이어',prog:{easy:{},hard:{}},created:Date.now()};
   P=p;PK=k;save(k,p);
-  toast(isNew?'처음 오셨네요, 환영해요':p.nick+'님, 다시 오셨네요');enterHub()}
+  toast(isNew?'처음 오셨네요, 환영해요':p.nick+'님, 다시 오셨네요');enterHub();askGuestMove(k)}
  finally{entering=false}}
+/* 같은 브라우저의 게스트 기록을 Google 계정으로 옮기기 (계정마다 한 번만 물어봄) */
+function guestSummary(g){if(!g)return null;const name={prog:'신의 시험',sym:'대칭 퍼즐',fence:'울타리 치기',code:'비밀 코드',eq:'수식 신호등'},parts=[];let total=0;
+ for(const k in name){const n=Object.values(g[k]||{}).reduce((a,lv)=>a+Object.keys(lv||{}).length,0);if(n){parts.push(name[k]+' '+n+'개');total+=n}}
+ const days=Object.values(g.eqDaily||{}).filter(r=>r&&r.done).length;if(days){parts.push('오늘의 수식 '+days+'일');total+=days}
+ return total?parts:null}
+function askGuestMove(uid){const flag='ms_moved_'+uid;let asked=false;try{asked=!!localStorage.getItem(flag)}catch(e){}
+ if(asked)return;const g=normP(lsGet('guest')),sum=guestSummary(g);if(!sum)return;
+ $('#migList').textContent=sum.join(' · ');open('#migM');
+ const done=v=>{try{localStorage.setItem(flag,v)}catch(e){}close('#migM')};
+ $('#migYes').onclick=()=>{if(!P||PK!==uid){close('#migM');return}mergeInto(P,g);save(uid,P);done('moved');
+  const v=document.querySelector('section:not(.hide)');if(v&&v.id==='vHub')renderHub();toast('게스트 기록을 이 계정으로 옮겼어요')};
+ $('#migNo').onclick=()=>{done('declined');toast('게스트 기록은 이 기기에 그대로 남아 있어요')}}
 /* 아이폰 홈 화면 웹 앱·앱 속 브라우저에서는 구글 로그인 창이 원래 화면과 연결되지 못함 */
 const IS_STANDALONE=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
 const IS_INAPP=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(|Line\/|DaumApps|everytimeApp|Twitter/i.test(navigator.userAgent);
