@@ -165,6 +165,30 @@ body{word-break:keep-all}
 .slot svg{width:16px;height:16px}
 .shake{animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.eqboard{display:grid;gap:5px;width:min(100%,460px);margin:0 auto}
+.eqrow{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+.eqc{aspect-ratio:1;border-radius:8px;border:1.5px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;font-family:"Black Han Sans";font-size:clamp(17px,5vw,24px)}
+.eqc.f{border-color:var(--mute)}
+.eqc.G{background:#2f8a68;border-color:#2f8a68;color:#fff}.eqc.Y{background:#dba21f;border-color:#dba21f;color:#fff}.eqc.R{background:#b8322a;border-color:#b8322a;color:#fff}
+.eqrow.cur .eqc{border-color:var(--ink)}
+.kb{display:grid;gap:6px;width:min(100%,460px);margin:12px auto 0}
+.kbr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
+.kb button{min-height:46px;border-radius:8px;background:var(--tile);font-family:"Black Han Sans";font-size:19px}
+.kb button.w{font-family:"Gowun Dodum";font-size:15px}
+.kb button.G{background:#2f8a68;color:#fff}.kb button.Y{background:#dba21f;color:#fff}.kb button.R{background:#6b2a26;color:#fff;opacity:.7}
+.kb button.go{background:var(--lac);color:#fff}
+.seclbl{font-size:20px;margin:26px 0 8px}
+.daycard{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.daycard .tx{flex:1;min-width:200px}.daycard h3{font-size:22px}
+.daycard p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.rooms{display:grid;gap:8px;margin-top:12px}
+.roomi{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--tile);border-radius:12px;padding:12px 14px;min-height:56px}
+.roomi b{font-family:"Black Han Sans";font-weight:400;font-size:16px}.roomi small{color:var(--mute);font-size:13px;display:block}
+.roomi .badge{flex:none;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--card)}
+.roomi .badge.me{background:var(--lac);color:#fff}
+.vs{display:flex;justify-content:space-between;gap:10px;background:var(--tile);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.vs b{font-family:"Black Han Sans";font-weight:400;font-size:16px}
+.linkbox{word-break:break-all;font-size:13px;background:var(--bg);border-radius:8px;padding:8px 10px;margin:8px 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:600px){.top h1{font-size:20px}.top .sub,#who{display:none}.board{--lab:34px}.ghead h2{font-size:24px}}
 </style>
@@ -186,7 +210,7 @@ body{word-break:keep-all}
    <p class="note hide" id="envNote" style="background:var(--tile);color:var(--ink);padding:10px 12px;border-radius:10px;margin:6px 0 12px"></p>
    <div class="row"><button class="btn alt wide" type="button" id="guestBtn">게스트로 하기 (이 기기에만 저장)</button></div>
    <p class="note" id="storeNote">로그인 기능을 준비하는 중…</p>
-   <p class="note" style="margin-top:4px">버전 11.28-5</p>
+   <p class="note" style="margin-top:4px">버전 11.30-1</p>
   </div>
  </section>
 
@@ -221,6 +245,17 @@ body{word-break:keep-all}
      <text x="64" y="46" text-anchor="middle" font-family="Black Han Sans" font-size="18" fill="var(--lac)" transform="rotate(8 64 40)">Z</text>
      <circle cx="46" cy="74" r="6" fill="#2f6fb5"/></svg>
     <span><h3>비밀 코드</h3><p>A~Z 카드 26장 중 단서에 맞는 4장을 찾아내세요.</p><span class="pg" id="hubCode"></span></span>
+   </button>
+   <button class="gcard" id="goEq">
+    <svg viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" rx="16" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
+     <g font-family="Black Han Sans" font-size="15" text-anchor="middle" fill="#fff">
+      <rect x="10" y="22" width="22" height="22" rx="4" fill="#2f8a68"/><text x="21" y="38">7</text>
+      <rect x="35" y="22" width="22" height="22" rx="4" fill="#dba21f"/><text x="46" y="38">×</text>
+      <rect x="60" y="22" width="22" height="22" rx="4" fill="#b8322a"/><text x="71" y="38">3</text>
+      <rect x="10" y="50" width="22" height="22" rx="4" fill="#2f8a68"/><text x="21" y="66">=</text>
+      <rect x="35" y="50" width="22" height="22" rx="4" fill="#2f8a68"/><text x="46" y="66">2</text>
+      <rect x="60" y="50" width="22" height="22" rx="4" fill="#dba21f"/><text x="71" y="66">1</text></g></svg>
+    <span><h3>수식 신호등</h3><p>색 신호를 단서로 숨겨진 수식을 맞히세요. 오늘의 수식과 1:1 대결도 있어요.</p><span class="pg" id="hubEq"></span></span>
    </button>
   </div>
  </section>
@@ -279,6 +314,43 @@ body{word-break:keep-all}
   <div class="slots" id="cSlots"></div>
   <p class="status" id="cStatus"></p>
   <div class="tools t3"><button id="cClear">선택 비우기</button><button id="cSubmit" style="background:var(--lac);color:#fff">제출</button><button id="cHelp">규칙 보기</button></div>
+ </section>
+
+ <section id="vEqHome" class="hide">
+  <div class="backrow"><button class="chip" id="eqHub">← 게임 선택</button></div>
+  <div class="hero"><h2>수식 신호등</h2></div>
+  <div class="card daycard"><div class="tx"><h3>오늘의 수식</h3><p id="eqDayInfo"></p><p id="eqDayRes" style="color:var(--ink)"></p></div><button class="btn" id="eqDayBtn"></button></div>
+  <h3 class="seclbl">스테이지</h3>
+  <div class="seg s3" id="eqSeg"><button data-lv="easy"></button><button data-lv="medium"></button><button data-lv="hard"></button></div>
+  <div class="prog"><i id="eqBar" style="width:0"></i></div>
+  <small id="eqTxt" style="color:var(--mute)"></small>
+  <div class="stages sm" id="eqStages"></div>
+  <h3 class="seclbl">1:1 대결</h3>
+  <div class="card">
+   <p class="note" style="margin:0 0 10px">방을 만들고 링크를 보내면 친구가 들어와요. 각자 비밀 수식을 정하고, <b>더 적게 시도해서 맞힌 사람</b>이 이겨요. 서로 시간 날 때 한 번씩 들어와서 두면 돼요.</p>
+   <div class="seg s3" id="eqVsSeg" style="margin:0 0 10px"><button data-lv="easy" class="on"><b>이지</b>+ −</button><button data-lv="medium"><b>미디움</b>× ÷ 추가</button><button data-lv="hard"><b>하드</b>제곱 추가</button></div>
+   <button class="btn wide" id="eqNewRoom">대결 방 만들기</button>
+   <div class="rooms" id="eqRooms"></div>
+  </div>
+ </section>
+
+ <section id="vEqGame" class="hide">
+  <div class="ghead"><button class="chip" id="eqBack">← 목록</button><h2 id="eqTitle"></h2><span class="chip" id="eqLeft"></span><span class="chip" id="eqTime">0:00</span></div>
+  <div class="eqboard" id="eqBoard"></div>
+  <p class="status" id="eqStatus"></p>
+  <p class="rankline hide" id="eqRank" style="max-width:460px;margin:8px auto 0"></p>
+  <div class="kb" id="eqKb"></div>
+  <div class="tools t3" style="width:min(100%,460px);margin:12px auto 0"><button id="eqGiveup">포기</button><button id="eqRetry">다시 도전</button><button id="eqHelp2">규칙 보기</button></div>
+ </section>
+
+ <section id="vEqRoom" class="hide">
+  <div class="ghead"><button class="chip" id="rBack">← 목록</button><h2 id="rTitle">1:1 대결</h2><span class="chip" id="rState"></span></div>
+  <div class="vs" id="rVs"></div>
+  <div class="card hide" id="rInvite" style="margin-bottom:12px"><b>친구에게 링크를 보내세요</b><div class="linkbox" id="rLink"></div><div class="row"><button class="btn" id="rShare">공유하기</button><button class="btn alt" id="rCopy">링크 복사</button></div></div>
+  <p class="status" id="rStatus" style="margin:0 0 10px"></p>
+  <div class="eqboard" id="rBoard"></div>
+  <div class="kb" id="rKb"></div>
+  <div class="tools t3" style="width:min(100%,460px);margin:12px auto 0"><button id="rDelete">방 삭제</button><button id="rHelp">규칙 보기</button><button id="rList">대결 목록</button></div>
  </section>
 
  <section id="vHome" class="hide">
@@ -450,6 +522,32 @@ body{word-break:keep-all}
   <button class="btn" id="gwNext">다음 문제 →</button>
  </div>
 </div></div>
+<div class="shade hide" id="eqHelpM"><div class="modal">
+ <h3>수식 신호등 방법</h3>
+ <p>숨겨진 <b>9칸짜리 수식</b>을 맞히세요. 9칸을 채워 제출하면 칸마다 신호가 켜져요.</p>
+ <div class="eqboard" style="width:100%;max-width:330px;margin:12px 0" aria-hidden="true"><div class="eqrow">
+  <div class="eqc G">1</div><div class="eqc G">2</div><div class="eqc Y">+</div><div class="eqc R">5</div><div class="eqc Y">3</div><div class="eqc R">-</div><div class="eqc R">4</div><div class="eqc G">=</div><div class="eqc Y">8</div></div></div>
+ <ul>
+  <li><b style="color:#2f8a68">초록</b>: 그 자리에 그 글자가 맞아요.</li>
+  <li><b style="color:#dba21f">노랑</b>: 수식에 있는 글자지만 자리가 달라요.</li>
+  <li><b style="color:#b8322a">빨강</b>: 수식에 없는 글자예요. 같은 글자를 정답보다 많이 쓰면 남는 칸도 빨강이에요.</li>
+  <li>제출하는 추측은 참인 수식이 아니어도 돼요. 9칸만 채우면 돼요.</li>
+ </ul>
+ <h4>정답 수식의 규칙</h4>
+ <ul>
+  <li>등호(=)가 하나 있고, 오른쪽은 계산 결과인 숫자예요. 왼쪽에는 연산 기호가 하나 이상 있어요.</li>
+  <li>계산 순서는 <b>제곱(^) → 곱하기·나누기 → 더하기·빼기</b>예요. 나누기는 딱 나누어떨어져요.</li>
+  <li>0으로 시작하는 두 자리 수는 없어요. 어떤 수의 0제곱은 1이에요. (9^0=1)</li>
+ </ul>
+ <h4>모드</h4>
+ <ul>
+  <li><b>스테이지</b>: 이지는 + −, 미디움은 × ÷ 추가, 하드는 제곱(^) 추가. 난이도마다 30스테이지이고, 뒤로 갈수록 기회가 줄어요. 도전할 때마다 정답이 새로 정해져요. 중간에 나가도 이어서 할 수 있고, 포기하면 정답이 공개돼요.</li>
+  <li><b>오늘의 수식</b>: 모두가 같은 문제를 <b>하루 한 번</b>만 풀어요. 평일은 미디움, 주말은 하드예요. 다시 누르면 결과와 순위를 볼 수 있어요.</li>
+  <li><b>1:1 대결</b>: 각자 비밀 수식을 정하고 상대 수식을 맞혀요. <b>더 적은 횟수로 맞힌 사람</b>이 이기고, 같은 횟수면 무승부예요. 기회는 10번이에요.</li>
+  <li>순위는 <b>적게 시도한 순, 같으면 빠른 순</b>이에요.</li>
+ </ul>
+ <button class="btn wide" data-close="#eqHelpM" style="margin-top:14px">알겠어요</button>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -511,14 +609,17 @@ const lsSet=(k,v)=>{try{localStorage.setItem('ms_'+k,JSON.stringify(v))}catch(e)
 function normP(p){if(!p)return p;const sy=p.sym||{};for(const lv in sy)for(const i in sy[lv]){const r=sy[lv][i];
  if(r&&Array.isArray(r.layout))r.layout=r.layout.map(l=>Array.isArray(l)?l.join(','):String(l)).join(';')}return p}
 /* 이 기기 기록과 서버 기록을 합치기: 어느 한쪽에만 있는 기록도 잃지 않게 */
-const GAMES=['prog','sym','fence','code'],FLAGS=['seenHelp','seenSymHelp','seenFenceHelp','seenCodeHelp'];
+const GAMES=['prog','sym','fence','code','eq'],FLAGS=['seenHelp','seenSymHelp','seenFenceHelp','seenCodeHelp','seenEqHelp'];
 function betterRec(x,y){if(!x)return y;if(!y)return x;const w=(x.best??1e9)<=(y.best??1e9)?x:y;
  return Object.assign({},w,{best:Math.min(x.best??1e9,y.best??1e9),clears:Math.max(x.clears||0,y.clears||0)})}
 /* src의 기록을 target에 합치기(제자리 수정): 문제마다 더 좋은 기록을 남김 */
 function mergeInto(t,src){if(!src)return t;
  for(const g of GAMES){if(!src[g])continue;t[g]=t[g]||{};
   for(const lv in src[g]){t[g][lv]=t[g][lv]||{};for(const i in src[g][lv])t[g][lv][i]=betterRec(t[g][lv][i],src[g][lv][i])}}
- for(const f of FLAGS)if(src[f])t[f]=true;return t}
+ for(const f of FLAGS)if(src[f])t[f]=true;
+ if(src.eqDaily){t.eqDaily=t.eqDaily||{};for(const d in src.eqDaily){const a=t.eqDaily[d],b=src.eqDaily[d];if(!a||(b.done&&!a.done)||(!a.done&&!b.done&&(b.g||'').length>(a.g||'').length))t.eqDaily[d]=b}}
+ if(src.eqCur){t.eqCur=t.eqCur||{};for(const k in src.eqCur)if(!t.eqCur[k])t.eqCur[k]=src.eqCur[k]}
+ return t}
 function mergeP(a,b){a=normP(a);b=normP(b);if(!a)return b;if(!b)return a;
  const newer=(a.updated||0)>=(b.updated||0)?a:b,older=newer===a?b:a;
  return mergeInto(JSON.parse(JSON.stringify(newer)),older)}
@@ -545,7 +646,7 @@ fbReady.then(f=>{$('#storeNote').textContent=f?'Google로 로그인하면 기록
 let P=null,PK=null,mode='easy',G=null,tick=null;
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)};
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-const show=v=>{for(const id of['vLogin','vHub','vHome','vGame','vSymHome','vSymGame','vPHome','vFence','vCode'])$('#'+id).classList.toggle('hide',id!==v);if(v!=='vGame')stopTimer();if(v!=='vSymGame')symStop();if(v!=='vFence'&&v!=='vCode')pStop();
+const show=v=>{for(const id of['vLogin','vHub','vHome','vGame','vSymHome','vSymGame','vPHome','vFence','vCode','vEqHome','vEqGame','vEqRoom'])$('#'+id).classList.toggle('hide',id!==v);if(v!=='vEqGame')eqStop();if(v!=='vEqRoom')roomLeave();if(v!=='vGame')stopTimer();if(v!=='vSymGame')symStop();if(v!=='vFence'&&v!=='vCode')pStop();
  $('#helpBtn').classList.toggle('hide',v==='vLogin'||v==='vHub');window.scrollTo(0,0)};
 const open=m=>$(m).classList.remove('hide'),close=m=>$(m).classList.add('hide');
 
@@ -576,14 +677,15 @@ $('#guestBtn').addEventListener('click',()=>{P=normP(lsGet('guest'))||{nick:'게
  save('guest',P);enterHub()});
 $('#outBtn').addEventListener('click',async()=>{if(PK!=='guest'&&fb){try{await fb.A.signOut(fb.auth)}catch(e){}}
  P=null;PK=null;$('#who').textContent='';$('#outBtn').classList.add('hide');show('vLogin')});
-function enterHub(){P.prog=P.prog||{easy:{},hard:{}};P.sym=P.sym||{easy:{},medium:{},hard:{}};P.fence=P.fence||{easy:{},medium:{},hard:{}};P.code=P.code||{easy:{},medium:{},hard:{}};
- $('#who').textContent=P.nick+(P.guest?' (이 기기)':'');$('#outBtn').classList.remove('hide');renderHub();show('vHub')}
+function enterHub(){P.prog=P.prog||{easy:{},hard:{}};P.sym=P.sym||{easy:{},medium:{},hard:{}};P.fence=P.fence||{easy:{},medium:{},hard:{}};P.code=P.code||{easy:{},medium:{},hard:{}};P.eq=P.eq||{easy:{},medium:{},hard:{}};P.eqDaily=P.eqDaily||{};P.eqCur=P.eqCur||{};
+ $('#who').textContent=P.nick+(P.guest?' (이 기기)':'');$('#outBtn').classList.remove('hide');renderHub();show('vHub');afterHub()}
 function renderHub(){$('#hubHello').textContent=P.nick+'님, 어떤 게임을 할까요?';
  const m=['easy','hard'].reduce((a,k)=>a+SIZES.filter(n=>P.prog[k][n]).length,0);
  const sy=['easy','medium','hard'].reduce((a,k)=>a+Object.keys(P.sym[k]).length,0);
  $('#hubMagic').textContent='통과 '+m+' / '+SIZES.length*2;
  for(const g of['fence','code']){const n=SLVS.reduce((a,k)=>a+Object.keys(P[g][k]).length,0);$(g==='fence'?'#hubFence':'#hubCode').textContent='통과 '+n+' / '+SLVS.reduce((a,k)=>a+PG[g].data[k].length,0)}
-$('#hubSym').textContent='통과 '+sy+' / '+(SYM.easy.length+SYM.medium.length+SYM.hard.length)}
+$('#hubSym').textContent='통과 '+sy+' / '+(SYM.easy.length+SYM.medium.length+SYM.hard.length);
+ $('#hubEq').textContent='통과 '+SLVS.reduce((a,k)=>a+Object.keys(P.eq[k]).length,0)+' / 90'+(P.eqDaily[kstDate()]&&P.eqDaily[kstDate()].done?' · 오늘의 수식 완료':' · 오늘의 수식 도전 전')}
 $('#goMagic').addEventListener('click',()=>{renderHome();show('vHome');if(!P.seenHelp){P.seenHelp=true;if(PK)save(PK,P);open('#helpM')}});
 $('#magicHub').addEventListener('click',()=>{renderHub();show('vHub')});
 
@@ -681,7 +783,7 @@ $('#winNext').addEventListener('click',()=>{close('#winM');startGame(G.n+1)});
 $('#winList').addEventListener('click',()=>{close('#winM');renderHome();show('vHome')});
 $('#backBtn').addEventListener('click',()=>{renderHome();show('vHome')});
 $('#helpBtn').addEventListener('click',()=>{const vis=id=>!$('#'+id).classList.contains('hide');
- open(vis('vSymHome')||vis('vSymGame')?'#symHelpM':vis('vPHome')||vis('vFence')||vis('vCode')?(pg==='fence'?'#fenceHelpM':'#codeHelpM'):'#helpM')});
+ open(vis('vSymHome')||vis('vSymGame')?'#symHelpM':vis('vEqHome')||vis('vEqGame')||vis('vEqRoom')?'#eqHelpM':vis('vPHome')||vis('vFence')||vis('vCode')?(pg==='fence'?'#fenceHelpM':'#codeHelpM'):'#helpM')});
 $('#helpClose').addEventListener('click',()=>close('#helpM'));
 for(const m of['#helpM','#winM'])$(m).addEventListener('click',e=>{if(e.target===e.currentTarget&&m==='#helpM')close(m)});
 
@@ -812,7 +914,7 @@ $('#swList').addEventListener('click',()=>{close('#symWinM');renderSymHome();sho
 
 /* ---------- 순위 ---------- */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function rankShow(el,key,sec){el.textContent='순위 확인 중…';
+async function rankShow(el,key,sec,disp){disp=disp||fmt;el.textContent='순위 확인 중…';
  const f=await Promise.race([fbReady,wait(4000).then(()=>null)]);
  if(!f){el.textContent='지금은 순위를 불러올 수 없어요.';return}
  try{const F=f.F,col=F.collection(f.db,'ranks',key,'times'),u=f.auth.currentUser,isG=!!(u&&PK===u.uid&&!P.guest);
@@ -821,11 +923,11 @@ async function rankShow(el,key,sec){el.textContent='순위 확인 중…';
    if(prev===null||sec<prev){await F.setDoc(ref,{sec,nick:String(P.nick||'플레이어').slice(0,20),t:Date.now()});improved=true}else mine=prev}
   const [b,t]=await Promise.all([F.getCountFromServer(F.query(col,F.where('sec','<',mine))),F.getCountFromServer(col)]);
   const better=b.data().count,total=t.data().count;
-  el.textContent=isG?'내 최고 기록 '+fmt(mine)+' · 전체 '+total+'명 중 '+(better+1)+'위'+(improved&&total>1?' (기록 갱신!)':''):
+  el.textContent=isG?'내 최고 기록 '+disp(mine)+' · 전체 '+total+'명 중 '+(better+1)+'위'+(improved&&total>1?' (기록 갱신!)':''):
    '이번 기록은 '+(total+1)+'명 중 '+(better+1)+'위예요. 게스트 기록은 순위에 남지 않아요.'}
  catch(e){console.error(e);el.textContent='순위를 불러오지 못했어요 ('+((e&&e.code)||'오류')+').'}}
 for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('click',()=>close(b.dataset.close));
-for(const m of['#fenceHelpM','#codeHelpM'])$(m).addEventListener('click',e=>{if(e.target===e.currentTarget)close(m)});
+for(const m of['#fenceHelpM','#codeHelpM','#eqHelpM'])$(m).addEventListener('click',e=>{if(e.target===e.currentTarget)close(m)});
 
 /* ---------- 울타리 치기 · 비밀 코드 공통 ---------- */
 const FENCE={"easy":["21.20..0.1.0...1..10222.0",".22113.1332.0.....22.0.1.","2.2..1.0.220....2.11011.0",".2..0.13101.3..10..2.11.3","212..11......11102.100..0","..12.2...1101.12....11001","011..1...2...111.2.23212.","..2321..12.22.21...1.221.","3.3.11.11.113....1103.0..","3.13131.2..0....1..02210.","21.1.200022..22...1.00...","...2.2.22112.31..22032...",".11.21...23322.1.3110....",".210011.0..1..0.....33221","1...022.311.22.1..22.1..3",".1..3.01.2..331110...000.","11...2...0.0131.13.0.1.31","012321....11..1...02.22.2","...2.02103..012.11..13.1.",".2.12231..3.11....2.0010.","0011.1..21..11.....2122.2","21.21..0231022.......20.0","13.1.02.0...20.00.2.0.01.","2..211..2.23..1222.12...1",".1110221...10.....010.22.","00.3.0..1..1102....1131.2","2.1001..0010.20...3.1.1..",".2000.2..020.2..1.2.3.1.1","1.2322.1..21.0....1.0.132",".1.00...101233.21..2..1.2"],"medium":["0001122.0...1....2..1..1.13.02..1....3.....2.1.12","023.0.....2..00..123.0.3...20..0..1.021..1...2..2","..3.2.101...22...0...2.1....32.1.0212...2...222.0","01...23...0...1.31.12..2..01.1.0..1.02..01..02...",".11111.1.0..0.2....0...0.12.1..2.1.0.310.0...0...","00.0....01110.3....1......2..0...231001.1.2....00",".1.1....032..3013...1....0.1.12.....3..0.10.211.2","0.1...2..331.1...1...01..101..1.3.11.1......2.223","001......1..32.12..21..10..1.1...01.1.....0.22.12","......33100...31.003.....2.022...0..23200....00..","..2.331..2....0.1.22.1.0...3121..11......1.01.12.","....31..12....112121...3..121...0.2.....212123...","......001.0.00..22...21..3....0..02.0.001..11.23.",".11.1......0110.102.2.3......2.1..30.20....0.32.0","00.1.12.0.2....12..01...0....120..2..21.12.....21",".2200.....1...2....0.1001..0.1.012...1.0.3.22.1..",".21..2..0.0013......32....0.02.2.0.0.3222..0...1.","13.22...21..1033......1.01..1.0...3..1.01..1..1.0",".3.....0.2.1011.210..02....11...10..222.3..0....0","2.111.310..0.....1..2..3323.1..1.1..0....0.0..00.","..1.11..0022.3..013...3........0..11.3.001..311..",".113...1.....0.0..13120..220..02....2220..0.1....","0.1..1..1..13..2..2.21....1...100.31.0...30.3..11","..0..1.0.1.2....1223.2.2....21010..2........21223","...221.......1122.23....13..21..2....01.2...21311","..00....0..011.20....1.....1..100..1000012..1.1..",".1..3.0.22..1.11323....1.....1...0.2..21.021..10.","....132..00..2..02.32.02.0.....00..02...0113..1..","..0.0..1.110...32.2...100..22....012..20...2..21.","2123.0..1..0..101..1...1....1.122.31..2.3.2....1."],"hard":["..2..2..1.11..013.0.......2....0..31122..0..2...0.13...0.....1..12.13...22..0..0.",".111.1.1.....01...1.....12..0...1.....3211.3012.....3...0.0....10....0.000.0....0","...1....00.1..0....0.21..33.0...2.....11.1..1...2.10...32....011....1..112.11.1..","..3.1.1..2..0.0001.3.0....1....0.0.20.02...13.....3..2....13.1....0...2.....0001.","21.2.11..1.1.1...1.1..1.31....02.2..102.....10..1.0..1.0.0...........1.1..0....00","3.1...1.231..0.2......0.3.2..0...3..2..0.3.1.131.......22...000.3....00...0...10.","...1..1133210.10.2...0.......0...2.....002..010....3....1.23....2....0...1.0000..",".31.1..1..........2....2.3.1.0.00.0.....0..2...0.....011.2.10001..20000..1..0....","0.1.0.0....1.1.....0.12...0.....1...1.0...3.01...13..01..1......01323....1..2.110","..11..0.011.0.21.........1..1.1.....2..02200.1..00....3....2.00.12022....0.......","3..21.1...2123..002.1.20....1.3..2...0....0.0.0.......1..03...0210.300...........",".0002...2...1.00.100.12.0...0.....01.00..0..10..1...........0.1....3.....000..20.",".0.13...20...3.0.1.0.........130....0...10..1.0.1.10.1...023.02........2..0.112..","2..1...001...01.......0.2..1.001.2101.00....0..1.......322.30......1.1..3..3..0..",".1..1..1.0.20...0.0.31.0.01..1..0.12..0....2.0..01.......2.3..0.0..3.....00..0..0","...2231....2.2...1011...1.3.2.1..0.2...0..0..1.21...0....1..022..0........0.3.22.","....0....0....0...022221...2......1.......10....00..001...01.0.10000.2......1131.",".0.00...2.....22.1.0..3...1......1..22..11.0..01...01.........202..001320..1....3","...1.11.10.0..10....1..1.0..0.2...0....31..010.1.0........0..1.....1..1..0122.3.1","0..1.10..1...1.2....1.0...02......1.1.220.2....3.0.100.0.0..1..1...3.3.0.1....1..",".1...11121..0....2.0....13..1.0..12..0001...1.1.22..1.11.....0...0....0...0...0..",".13...1.2....1...1.01..20.1...1..1....2...002..213.0....2......0.1.2.221..002....",".......0.....203...00.1.3.1..13..2.........1.....1.0...121.0.02012.0..120..21.1..","..012..12.0....0..00.0..1...2....1.13...2...12..2...0...10..321.0.0.1.......0.0.3","00..00...0...1.00..0.1...1.0...3.12...02....2.....1..121.....0.......01.12111..1.","...0...000.02..11...2....3.112..1..0..2.0.2......1.3....11.120..0.00...1.1.....2.","...0...1.0.....12.0..3.1....22.12..21......110...0000.0.31......1..10.01...1...1.","...1..0...313..........3.0.21.1..21..10..0...23..013013.......3.2.0.13.2.0.2.....",".2.3......1....0...0101.0.0.........2....2.0.23..02.0..11..1...22...2..1.1.10232.","..0..32.00..0131...0...1..3...3100......3...2.02...0.10....0..2..2..0.....2.3.33."]},FN={easy:5,medium:7,hard:9};
@@ -955,6 +1057,220 @@ $('#cSubmit').addEventListener('click',()=>{if(CZ.done)return;if(CZ.sel.length!=
  const sl=$('#cSlots');sl.classList.remove('shake');void sl.offsetWidth;sl.classList.add('shake')});
 $('#cClear').addEventListener('click',()=>{if(CZ.done){codeStart(CZ.lv,CZ.i,true);return}CZ.sel=[];$('#cStatus').textContent='';cRender()});
 $('#cBack').addEventListener('click',()=>{renderPHome();show('vPHome')});$('#cHelp').addEventListener('click',()=>open('#codeHelpM'));
+
+/* ---------- 수식 신호등 ---------- */
+/* ---- 수식 엔진 (브라우저와 node 공용) ---- */
+const EQ_LEN=9,EQ_OPS={easy:'+-',medium:'+-*/',hard:'+-*/^'};
+function eqEvalLHS(e){const t=e.match(/\d+|[+\-*/^]/g);if(!t||t.join('')!==e||t.length%2===0)return null;
+ for(let i=0;i<t.length;i++){const num=/^\d+$/.test(t[i]);if((i%2===0)!==num)return null;if(num&&t[i].length>1&&t[i][0]==='0')return null}
+ const a=t.slice();
+ for(let i=a.length-2;i>0;i-=2)if(a[i]==='^'){const v=Math.pow(+a[i-1],+a[i+1]);if(!Number.isSafeInteger(v)||v>1e7)return null;a.splice(i-1,3,String(v))}
+ const terms=[+a[0]],sg=[];
+ for(let i=1;i<a.length;i+=2){const op=a[i],n=+a[i+1];
+  if(op==='*')terms[terms.length-1]*=n;else if(op==='/'){if(n===0||terms[terms.length-1]%n!==0)return null;terms[terms.length-1]/=n}
+  else{sg.push(op);terms.push(n)}}
+ let v=terms[0];sg.forEach((op,k)=>{v=op==='+'?v+terms[k+1]:v-terms[k+1]});return v}
+/* 올바른 수식인지: 9칸, 등호 1개, 왼쪽은 식(연산 기호 1개 이상), 오른쪽은 0으로 시작하지 않는 수 */
+function eqValid(s,lv){if(s.length!==EQ_LEN)return false;const ops=EQ_OPS[lv||'hard'];
+ for(const ch of s)if(!/[0-9=]/.test(ch)&&!ops.includes(ch))return false;
+ const p=s.split('=');if(p.length!==2)return false;const[l,r]=p;
+ if(!/^\d+$/.test(r)||(r.length>1&&r[0]==='0'))return false;if(!/[+\-*/^]/.test(l))return false;
+ const v=eqEvalLHS(l);return v!==null&&v===+r}
+/* 색 판정: G=초록(자리까지 맞음) Y=노랑(있지만 다른 자리) R=빨강(없음), 개수 초과분은 빨강 */
+function eqGrade(guess,ans){const res=Array(EQ_LEN).fill('R'),left={};
+ for(let i=0;i<EQ_LEN;i++){if(guess[i]===ans[i])res[i]='G';else left[ans[i]]=(left[ans[i]]||0)+1}
+ for(let i=0;i<EQ_LEN;i++)if(res[i]!=='G'&&left[guess[i]]>0){res[i]='Y';left[guess[i]]--}
+ return res.join('')}
+/* 문제 생성: rnd는 0~1 난수 함수 */
+function eqGen(lv,rnd){const ri=k=>Math.floor(rnd()*k);const ops=EQ_OPS[lv];
+ for(let t=0;t<50000;t++){const k=2+ri(3);let s='',parts=[];
+  for(let j=0;j<k;j++){let op='';if(j){op=ops[ri(ops.length)];if(op==='^'&&(s.includes('^')||!/\d$/.test(s)))op='+';s+=op}
+   let n;if(op==='^')n=String(rnd()<.2?0:2+ri(3));
+   else{const two=rnd()<.45;n=String(two?10+ri(90):1+ri(9));if(rnd()<.04)n='0'}
+   if((op==='*'||op==='/')&&(n==='0'||n==='1'))n=String(2+ri(8));
+   s+=n;parts.push([op,n])}
+  if(/(^|[+\-*/])1\*|(^|[+\-*/])0[+\-*/]|(^|[+\-*/])[01]\^/.test(s))continue;
+  if(lv==='medium'&&!/[*/]/.test(s))continue;if(lv==='hard'&&!s.includes('^'))continue;
+  const v=eqEvalLHS(s);if(v===null||v<0)continue;if(v===0&&rnd()<.85)continue;
+  const full=s+'='+v;if(full.length===EQ_LEN&&eqValid(full,lv))return full}
+ return null}
+function mulberry(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+const EQ_TRIES={easy:[8,7,6],medium:[8,7,6],hard:[9,8,7]},EQ_N=30,VS_MAX=10;
+const eqSym=c=>({'*':'×','/':'÷','-':'−'}[c]||c);
+const eqScore=(t,s)=>t*10000+Math.min(s,9999),eqDisp=v=>Math.floor(v/10000)+'번 · '+fmt(v%10000);
+const encA=s=>btoa(s.split('').reverse().join('')),decA=s=>{try{return atob(s).split('').reverse().join('')}catch(e){return ''}};
+function kstDate(){return new Date(Date.now()+9*36e5).toISOString().slice(0,10).replace(/-/g,'')}
+function dayInfo(d){const wd=new Date(Date.UTC(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6))).getUTCDay(),lv=(wd===0||wd===6)?'hard':'medium';
+ return{lv,ans:eqGen(lv,mulberry(+d*7+13)),max:8}}
+const LVOPS={easy:'+ −',medium:'+ − × ÷',hard:'+ − × ÷ ^'};
+let eqLv='easy',EQ=null,eqTick=null,eqVsLv='easy';
+function eqStop(){if(eqTick){clearInterval(eqTick);eqTick=null}}
+function eqOpen(lv){const k=SLVS.indexOf(lv);if(k<=0)return true;const pv=SLVS[k-1];for(let i=0;i<EQ_N;i++)if(!P.eq[pv][i])return false;return true}
+function eqUnlocked(lv,i){return eqOpen(lv)&&(i===0||!!P.eq[lv][i-1])}
+const eqTries=(lv,i)=>EQ_TRIES[lv][Math.floor(i/10)];
+
+/* 판과 자판 그리기 (스테이지·오늘의 수식·대결 공용) */
+function boardHTML(guesses,ans,max,cur,active){let h='';
+ for(let r=0;r<max;r++){if(r<guesses.length){const g=guesses[r],c=ans?eqGrade(g,ans):'';h+='<div class="eqrow">'+[...g].map((ch,k)=>'<div class="eqc '+(c[k]||'f')+'">'+eqSym(ch)+'</div>').join('')+'</div>'}
+  else if(r===guesses.length&&active){h+='<div class="eqrow cur">'+Array.from({length:9},(_,k)=>'<div class="eqc'+(cur[k]?' f':'')+'">'+(cur[k]?eqSym(cur[k]):'')+'</div>').join('')+'</div>'}
+  else h+='<div class="eqrow">'+'<div class="eqc"></div>'.repeat(9)+'</div>'}
+ return h}
+function kbHTML(lv,guesses,ans,submitLabel){const st={};
+ if(ans)for(const g of guesses){const c=eqGrade(g,ans);[...g].forEach((ch,k)=>{const v=c[k],o=st[ch];if(v==='G'||(v==='Y'&&o!=='G')||(v==='R'&&!o))st[ch]=v})}
+ const key=ch=>'<button data-k="'+ch+'" class="'+(st[ch]||'')+'">'+eqSym(ch)+'</button>';
+ return '<div class="kbr">'+'1234567890'.split('').map(key).join('')+'</div><div class="kbr">'+(EQ_OPS[lv]+'=').split('').map(key).join('')+'</div>'+
+  '<div class="kbr"><button data-k="back" class="w">지우기</button><button data-k="enter" class="w go">'+(submitLabel||'제출')+'</button></div>'}
+function kbPress(state,k,onEnter,rerender){if(k==='back')state.cur=state.cur.slice(0,-1);else if(k==='enter'){onEnter();return}else if(state.cur.length<9)state.cur+=k;rerender()}
+
+/* ---- 수식 신호등 홈 ---- */
+function renderEqHome(){const d=kstDate(),info=dayInfo(d),rec=P.eqDaily[d];
+ $('#eqDayInfo').textContent=(+d.slice(4,6))+'월 '+(+d.slice(6))+'일 · '+(info.lv==='hard'?'하드(제곱 포함)':'미디움(× ÷ 포함)')+' · 기회 '+info.max+'번 · 하루 한 번';
+ $('#eqDayRes').textContent=rec&&rec.done?(rec.solved?'오늘 '+rec.g.split(',').length+'번 만에 성공 · '+fmt(rec.sec):'오늘은 실패했어요. 내일 다시 도전하세요.'):rec?'도전 중이에요. 이어서 풀 수 있어요.':'';
+ $('#eqDayBtn').textContent=rec&&rec.done?'결과·순위 보기':rec?'이어서 하기':'도전하기';
+ for(const b of document.querySelectorAll('#eqSeg button')){const lv=b.dataset.lv,lk=!eqOpen(lv);b.classList.toggle('on',lv===eqLv);b.classList.toggle('lk',lk);b.innerHTML='<b>'+SLV[lv]+'</b>'+({easy:'+ −',medium:'× ÷ 추가',hard:'제곱 추가'})[lv]+(lk?' · 잠김':'')}
+ const recs=P.eq[eqLv],done=Object.keys(recs).length,op=eqOpen(eqLv),pv=SLVS[SLVS.indexOf(eqLv)-1];
+ $('#eqBar').style.width=(done/EQ_N*100)+'%';
+ $('#eqTxt').textContent=op?SLV[eqLv]+' 30스테이지 중 '+done+'개 통과 · 1~10번 기회 '+EQ_TRIES[eqLv][0]+'번, 11~20번 '+EQ_TRIES[eqLv][1]+'번, 21~30번 '+EQ_TRIES[eqLv][2]+'번':SLV[pv]+' 30스테이지를 모두 통과하면 열려요';
+ $('#eqStages').innerHTML=Array.from({length:EQ_N},(_,i)=>{const r=recs[i],lock=!eqUnlocked(eqLv,i),ing=P.eqCur[eqLv+'-'+i];
+  return '<button class="st sm'+(r?' done':'')+(lock?' lock':'')+'" data-i="'+i+'"'+(lock?' aria-disabled="true"':'')+'><span class="num">'+(i+1)+'</span><small>'+(r?r.tries+'번':lock?'잠김':ing?'도전 중':'기회 '+eqTries(eqLv,i))+'</small></button>'}).join('');
+ renderRoomList()}
+function goEq(){renderEqHome();show('vEqHome');if(!P.seenEqHelp){P.seenEqHelp=true;if(PK)save(PK,P);open('#eqHelpM')}}
+$('#goEq').addEventListener('click',goEq);
+$('#eqHub').addEventListener('click',()=>{renderHub();show('vHub')});
+for(const b of document.querySelectorAll('#eqSeg button'))b.addEventListener('click',()=>{eqLv=b.dataset.lv;renderEqHome()});
+$('#eqStages').addEventListener('click',e=>{const b=e.target.closest('.st');if(!b)return;const i=+b.dataset.i;
+ if(!eqOpen(eqLv)){toast(SLV[SLVS[SLVS.indexOf(eqLv)-1]]+' 스테이지를 모두 통과해야 열려요');return}
+ if(!eqUnlocked(eqLv,i)){toast(i+'번 스테이지를 먼저 통과해 주세요');return}eqStartStage(eqLv,i)});
+$('#eqDayBtn').addEventListener('click',eqStartDaily);
+
+/* ---- 스테이지 · 오늘의 수식 플레이 ---- */
+function eqStartStage(lv,i,fresh){const key=lv+'-'+i,rec=P.eq[lv][i];
+ if(!fresh&&rec&&rec.state&&!P.eqCur[key]){EQ={mode:'stage',lv,i,key,ans:null,max:eqTries(lv,i),g:rec.state.split(','),sec:rec.sec||0,done:true,solved:true,review:true,cur:''};eqShow();return}
+ let c=P.eqCur[key];if(!c){c=P.eqCur[key]={a:encA(eqGen(lv,Math.random)),g:'',sec:0};if(PK)save(PK,P)}
+ EQ={mode:'stage',lv,i,key,ans:decA(c.a),max:eqTries(lv,i),g:c.g?c.g.split(','):[],sec:c.sec||0,done:false,cur:''};eqShow()}
+function eqStartDaily(){const d=kstDate(),info=dayInfo(d);let rec=P.eqDaily[d];
+ if(!rec){rec=P.eqDaily[d]={g:'',sec:0,done:false,solved:false};if(PK)save(PK,P)}
+ EQ={mode:'day',date:d,lv:info.lv,ans:info.ans,max:info.max,g:rec.g?rec.g.split(','):[],sec:rec.sec||0,done:rec.done,solved:rec.solved,cur:''};eqShow()}
+function eqShow(){const E=EQ;
+ $('#eqTitle').textContent=E.mode==='day'?'오늘의 수식':SLV[E.lv]+' '+(E.i+1)+'번';
+ $('#eqRank').classList.add('hide');show('vEqGame');eqRender();eqStop();$('#eqTime').textContent=fmt(E.sec);
+ if(!E.done)eqTick=setInterval(()=>{if(!E.done&&EQ===E){E.sec++;$('#eqTime').textContent=fmt(E.sec)}},1000);
+ if(E.done&&E.mode==='day'){if(E.solved)eqRankLine('eqday-'+E.date,eqScore(E.g.length,E.sec));else{const r=$('#eqRank');r.classList.remove('hide');r.textContent='오늘은 맞히지 못해서 순위에 없어요.'}}}
+function eqRankLine(key,score){const r=$('#eqRank');r.classList.remove('hide');rankShow(r,key,score,eqDisp)}
+function eqRender(){const E=EQ,ans=E.ans||(E.review?E.g[E.g.length-1]:null);
+ $('#eqBoard').innerHTML=boardHTML(E.g,ans,E.max,E.cur,!E.done);
+ $('#eqLeft').textContent='기회 '+Math.max(0,E.max-E.g.length)+'/'+E.max;
+ $('#eqKb').innerHTML=E.done?'':kbHTML(E.lv,E.g,ans);
+ const st=$('#eqStatus');st.className='status';
+ if(E.done){if(E.solved){st.textContent=(E.review?'통과한 풀이예요. ':'')+E.g.length+'번 만에 맞혔어요!';st.className='status ok'}else{st.textContent='정답은 '+[...E.ans].map(eqSym).join('')+' 이었어요.';st.className='status bad'}}
+ else st.textContent=E.mode==='day'?'오늘의 수식은 하루 한 번만 도전할 수 있어요.':'';
+ $('#eqGiveup').disabled=E.done||E.mode==='day';$('#eqRetry').disabled=E.mode==='day'||!E.done;
+ $('#eqRetry').textContent=E.mode==='stage'&&E.done&&E.solved?'새 문제로 다시':'다시 도전'}
+function eqPersist(){const E=EQ;if(E.mode==='day'){const r=P.eqDaily[E.date];r.g=E.g.join(',');r.sec=E.sec;r.done=E.done;r.solved=!!E.solved}
+ else{const c=P.eqCur[E.key];if(c){c.g=E.g.join(',');c.sec=E.sec}}if(PK)save(PK,P)}
+function eqSubmit(){const E=EQ;if(E.done)return;if(E.cur.length<9){toast('9칸을 모두 채워 주세요');return}
+ E.g.push(E.cur);E.cur='';const win=E.g[E.g.length-1]===E.ans;
+ if(win||E.g.length>=E.max){E.done=true;E.solved=win;eqStop()}
+ if(E.mode==='stage'&&E.done){delete P.eqCur[E.key];
+  if(win){const rec=P.eq[E.lv],r=rec[E.i],sc=eqScore(E.g.length,E.sec);rec[E.i]={best:r?Math.min(r.best,sc):sc,tries:r?Math.min(r.tries,E.g.length):E.g.length,sec:E.sec,clears:(r?r.clears:0)+1,state:E.g.join(',')}}
+  if(PK)save(PK,P)}else eqPersist();
+ eqRender();
+ if(E.done&&win){if(E.mode==='day')eqRankLine('eqday-'+E.date,eqScore(E.g.length,E.sec));else eqWinModal(E)}}
+function eqWinModal(E){const last=E.i+1>=EQ_N,nlv=SLVS[SLVS.indexOf(E.lv)+1],next=!last?[E.lv,E.i+1]:(nlv&&eqOpen(nlv)&&!P.eq[nlv][0]?[nlv,0]:null);
+ $('#gwTitle').textContent='신호 해독!';$('#gwSub').textContent=SLV[E.lv]+' '+(E.i+1)+'번 통과'+(last&&next?' · '+({medium:'미디움이',hard:'하드가'})[nlv]+' 열렸어요!':'');
+ $('#gwTime').textContent=E.g.length+'번 · '+fmt(E.sec);$('#gwInfo').textContent='순위는 적게 시도한 순, 같으면 빠른 순이에요.'+(P.guest?' 게스트 기록은 이 기기에만 저장돼요.':'');
+ $('#gwNext').classList.toggle('hide',!next);$('#gwNext').textContent=next&&next[0]!==E.lv?SLV[next[0]]+' 시작 →':'다음 스테이지 →';
+ $('#gwNext').onclick=()=>{close('#gWinM');if(next){eqLv=next[0];eqStartStage(next[0],next[1])}};
+ $('#gwList').onclick=()=>{close('#gWinM');renderEqHome();show('vEqHome')};
+ rankShow($('#gwRank'),'eq-'+E.lv+'-'+E.i,eqScore(E.g.length,E.sec),eqDisp);setTimeout(()=>open('#gWinM'),400)}
+$('#eqKb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!EQ||EQ.done)return;kbPress(EQ,b.dataset.k,eqSubmit,eqRender)});
+$('#eqGiveup').addEventListener('click',()=>{const E=EQ;if(!E||E.done||E.mode!=='stage')return;
+ if(!$('#eqGiveup').dataset.sure){$('#eqGiveup').dataset.sure='1';$('#eqGiveup').textContent='한 번 더 누르면 포기';setTimeout(()=>{delete $('#eqGiveup').dataset.sure;$('#eqGiveup').textContent='포기'},2500);return}
+ delete $('#eqGiveup').dataset.sure;$('#eqGiveup').textContent='포기';E.done=true;E.solved=false;eqStop();delete P.eqCur[E.key];if(PK)save(PK,P);eqRender()});
+$('#eqRetry').addEventListener('click',()=>{const E=EQ;if(!E||E.mode!=='stage')return;eqStartStage(E.lv,E.i,true)});
+$('#eqBack').addEventListener('click',()=>{renderEqHome();show('vEqHome')});$('#eqHelp2').addEventListener('click',()=>open('#eqHelpM'));
+document.addEventListener('keydown',e=>{if($('#vEqGame').classList.contains('hide')&&$('#vEqRoom').classList.contains('hide'))return;
+ const k=e.key==='Backspace'?'back':e.key==='Enter'?'enter':e.key==='x'?'*':e.key;if(!/^[0-9+\-*/^=]$|^back$|^enter$/.test(k))return;
+ const kb=!$('#vEqGame').classList.contains('hide')?$('#eqKb'):$('#rKb'),b=kb.querySelector('[data-k="'+CSS.escape(k)+'"]');if(b){e.preventDefault();b.click()}});
+
+/* ---------- 수식 신호등 1:1 대결 ---------- */
+let ROOM=null,RID=null,roomUnsub=null,pendingRoom=null;const RS={cur:''};
+{const m=location.hash.match(/^#room-([A-Za-z0-9]{6,20})$/);if(m)pendingRoom=m[1]}
+function myUid(){return fb&&fb.auth.currentUser&&PK===fb.auth.currentUser.uid&&!P.guest?fb.auth.currentUser.uid:null}
+function afterHub(){if(pendingRoom){const id=pendingRoom;pendingRoom=null;if(!myUid()){toast('1:1 대결은 Google로 로그인해야 들어갈 수 있어요');return}openRoom(id)}}
+function roomLeave(){if(roomUnsub){roomUnsub();roomUnsub=null}if(RID){RID=null;ROOM=null;if(location.hash.startsWith('#room-'))history.replaceState(null,'',location.pathname+location.search)}}
+const rref=id=>fb.F.doc(fb.db,'eqRooms',id);
+for(const b of document.querySelectorAll('#eqVsSeg button'))b.addEventListener('click',()=>{eqVsLv=b.dataset.lv;for(const x of document.querySelectorAll('#eqVsSeg button'))x.classList.toggle('on',x===b)});
+$('#eqNewRoom').addEventListener('click',async()=>{const me=myUid();if(!me){toast('1:1 대결은 Google로 로그인해야 할 수 있어요');return}
+ const id=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');
+ try{await fb.F.setDoc(rref(id),{host:me,hostNick:String(P.nick).slice(0,20),guest:null,guestNick:'',players:[me],lv:eqVsLv,status:'wait',created:Date.now(),ready:{},sec:{},q:{}});openRoom(id)}
+ catch(e){console.error(e);toast('방을 만들지 못했어요 ('+(e.code||'오류')+')')}});
+function openRoom(id){roomLeave();RID=id;ROOM=null;RS.cur='';history.replaceState(null,'','#room-'+id);show('vEqRoom');
+ $('#rStatus').textContent='방을 불러오는 중…';$('#rBoard').innerHTML='';$('#rKb').innerHTML='';$('#rVs').innerHTML='';$('#rInvite').classList.add('hide');
+ roomUnsub=fb.F.onSnapshot(rref(id),snap=>{if(RID!==id)return;if(!snap.exists()){ROOM=null;$('#rStatus').textContent='없는 방이거나 삭제된 방이에요.';$('#rState').textContent='';return}
+  ROOM=snap.data();roomAuto();renderRoom()},e=>{console.error(e);$('#rStatus').textContent='방을 불러오지 못했어요 ('+(e.code||'오류')+')'})}
+function rOpp(R,me){return R.players.find(u=>u!==me)||null}
+function rGuesses(R,u){const m=(R.q&&R.q[u])||{};return Object.keys(m).map(Number).sort((a,b)=>a-b).map(k=>m[k])}
+function rResult(R){const[a,b]=R.players;if(!b||!R.sec[a]||!R.sec[b])return null;
+ const ga=rGuesses(R,a),gb=rGuesses(R,b),sa=ga.indexOf(R.sec[b]),sb=gb.indexOf(R.sec[a]);
+ const A=sa<0?Infinity:sa+1,B=sb<0?Infinity:sb+1;let winner;
+ if(A<B&&gb.length>=A)winner=a;else if(B<A&&ga.length>=B)winner=b;else if(A===B&&A<Infinity)winner='draw';
+ else if(A===Infinity&&B===Infinity&&ga.length>=VS_MAX&&gb.length>=VS_MAX)winner='draw';
+ return{winner:winner||null,A,B,na:ga.length,nb:gb.length}}
+async function roomAuto(){const R=ROOM,me=myUid();if(!R||!me)return;
+ try{if(!R.players.includes(me)&&!R.guest&&R.host!==me){await fb.F.updateDoc(rref(RID),{guest:me,guestNick:String(P.nick).slice(0,20),players:[R.host,me],status:'setup'});return}
+  if(!R.players.includes(me))return;
+  const opp=rOpp(R,me);if(R.status==='setup'&&opp&&R.ready&&R.ready[me]&&R.ready[opp]){await fb.F.updateDoc(rref(RID),{status:'play'});return}
+  const res=rResult(R);if(R.status==='play'&&res&&res.winner){await fb.F.updateDoc(rref(RID),{status:'done',winner:res.winner})}}
+ catch(e){console.error(e)}}
+function renderRoom(){const R=ROOM,me=myUid();if(!R)return;const opp=rOpp(R,me),isMem=R.players.includes(me);
+ const nick=u=>u===R.host?R.hostNick:R.guestNick;
+ $('#rTitle').textContent='1:1 대결 · '+SLV[R.lv];
+ const gm=isMem?rGuesses(R,me):[],go=opp?rGuesses(R,opp):[],res=rResult(R);
+ $('#rVs').innerHTML='<span><b>나</b><br>'+gm.length+'번 추측'+(res&&res[me===R.players[0]?'A':'B']<Infinity?' · 맞힘':'')+'</span><span style="text-align:right"><b>'+(opp?escapeHTML(nick(opp)||'상대'):'상대 없음')+'</b><br>'+(opp?go.length+'번 추측'+(res&&res[me===R.players[0]?'B':'A']<Infinity?' · 맞힘':''):'입장 대기')+'</span>';
+ $('#rInvite').classList.toggle('hide',!(R.status==='wait'&&R.host===me));$('#rLink').textContent=location.origin+location.pathname+'#room-'+RID;
+ $('#rDelete').classList.toggle('hide',R.host!==me);
+ const st=$('#rStatus'),stc=$('#rState');st.className='status';let board='',kb='';
+ if(!isMem){st.textContent=R.guest?'이미 두 사람이 들어간 방이에요.':'방에 들어가는 중…';stc.textContent='';}
+ else if(R.status==='wait'){stc.textContent='대기';st.textContent='상대가 링크로 들어오면 각자 비밀 수식을 정해요.'}
+ else if(R.status==='setup'){stc.textContent='준비';
+  if(!R.sec[me]){st.textContent='상대가 맞힐 비밀 수식을 정하세요. 참인 9칸 수식이어야 해요. ('+LVOPS[R.lv]+')';board=boardHTML([],null,1,RS.cur,true);kb=kbHTML(R.lv,[],null,'수식 정하기')}
+  else{st.textContent='내 수식: '+[...R.sec[me]].map(eqSym).join('')+' · 상대가 수식을 정하면 시작돼요.'}}
+ else{const ans=R.sec[opp],done=R.status==='done',myFin=gm.includes(ans)||gm.length>=VS_MAX;
+  stc.textContent=done?'끝':'진행 중';board=boardHTML(gm,ans,VS_MAX,RS.cur,!done&&!myFin);if(!done&&!myFin)kb=kbHTML(R.lv,gm,ans);
+  if(done){const w=R.winner||(res&&res.winner);st.textContent=(w==='draw'?'무승부예요!':w===me?'승리했어요! 🎉'.replace(' 🎉',''):'아쉽게 졌어요.')+' 상대 수식 '+[...ans].map(eqSym).join('')+' · 내 수식 '+[...R.sec[me]].map(eqSym).join('');st.className='status '+(w===me?'ok':w==='draw'?'':'bad')}
+  else if(myFin){st.textContent=(gm.includes(ans)?gm.length+'번 만에 맞혔어요! ':'기회를 모두 썼어요. ')+'상대 결과를 기다리는 중이에요.'}
+  else st.textContent='상대 수식을 맞혀 보세요. 서두를 필요 없어요. 시도 횟수만 중요해요.'}
+ $('#rBoard').innerHTML=board;$('#rKb').innerHTML=kb}
+function escapeHTML(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('#rKb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ROOM)return;kbPress(RS,b.dataset.k,roomEnter,renderRoom)});
+async function roomEnter(){const R=ROOM,me=myUid();if(!R||!me)return;if(RS.cur.length<9){toast('9칸을 모두 채워 주세요');return}
+ try{if(R.status==='setup'&&!R.sec[me]){if(!eqValid(RS.cur,R.lv)){toast('참인 수식이 아니에요. 계산 결과와 쓸 수 있는 기호를 확인해 주세요');return}
+   const v=RS.cur;RS.cur='';await fb.F.updateDoc(rref(RID),{['sec.'+me]:v,['ready.'+me]:true});return}
+  if(R.status==='play'){const n=rGuesses(R,me).length;if(n>=VS_MAX)return;const v=RS.cur;RS.cur='';await fb.F.updateDoc(rref(RID),{['q.'+me+'.'+n]:v,['at.'+me]:Date.now()})}}
+ catch(e){console.error(e);toast('저장하지 못했어요 ('+(e.code||'오류')+')')}}
+$('#rShare').addEventListener('click',async()=>{const url=$('#rLink').textContent;
+ try{if(navigator.share){await navigator.share({title:'수식 신호등 1:1 대결',text:P.nick+'님이 수식 신호등 대결을 신청했어요!',url});return}}catch(e){}
+ try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요')}catch(e){toast('링크를 길게 눌러 복사해 주세요')}});
+$('#rCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#rLink').textContent);toast('링크를 복사했어요')}catch(e){toast('링크를 길게 눌러 복사해 주세요')}});
+$('#rDelete').addEventListener('click',async()=>{if(!ROOM||ROOM.host!==myUid())return;const b=$('#rDelete');
+ if(!b.dataset.sure){b.dataset.sure='1';b.textContent='한 번 더 누르면 삭제';setTimeout(()=>{delete b.dataset.sure;b.textContent='방 삭제'},2500);return}
+ try{const id=RID;roomLeave();await fb.F.deleteDoc(rref(id));toast('방을 삭제했어요');goEq()}catch(e){toast('삭제하지 못했어요 ('+(e.code||'오류')+')')}});
+$('#rList').addEventListener('click',goEq);$('#rBack').addEventListener('click',goEq);$('#rHelp').addEventListener('click',()=>open('#eqHelpM'));
+async function renderRoomList(){const box=$('#eqRooms'),me=myUid();
+ if(!me){box.innerHTML='<p class="note" style="margin:6px 0 0">1:1 대결은 Google로 로그인하면 할 수 있어요.</p>';return}
+ box.innerHTML='<p class="note" style="margin:6px 0 0">대결 목록을 불러오는 중…</p>';
+ try{const F=fb.F,snap=await F.getDocs(F.query(F.collection(fb.db,'eqRooms'),F.where('players','array-contains',me),F.limit(30)));
+  const list=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.created-a.created);
+  if(!list.length){box.innerHTML='<p class="note" style="margin:6px 0 0">아직 대결이 없어요.</p>';return}
+  box.innerHTML=list.map(R=>{const opp=rOpp(R,me),on=opp?(opp===R.host?R.hostNick:R.guestNick):'',res=rResult(R),gm=rGuesses(R,me);let tag='',mine=false;
+   if(R.status==='wait')tag='상대 대기';else if(R.status==='setup'){mine=!R.sec[me];tag=mine?'내 수식 정하기':'상대 준비 중'}
+   else if(R.status==='done'){const w=R.winner;tag=w==='draw'?'무승부':w===me?'승리':'패배'}
+   else{const fin=gm.includes(R.sec[opp])||gm.length>=VS_MAX;mine=!fin;tag=fin?'상대 결과 대기':'내가 둘 차례'}
+   return '<button class="roomi" data-id="'+R.id+'"><span><b>'+(on?escapeHTML(on):'상대 없음')+'</b><small>'+SLV[R.lv]+' · '+new Date(R.created).toLocaleDateString('ko-KR')+(R.status==='play'?' · 나 '+gm.length+'번':'')+'</small></span><span class="badge'+(mine?' me':'')+'">'+tag+'</span></button>'}).join('')}
+ catch(e){console.error(e);box.innerHTML='<p class="note" style="margin:6px 0 0">대결 목록을 불러오지 못했어요 ('+escapeHTML(e.code||'오류')+').</p>'}}
+$('#eqRooms').addEventListener('click',e=>{const b=e.target.closest('.roomi');if(b)openRoom(b.dataset.id)});
 }
 </script>
 </body>
