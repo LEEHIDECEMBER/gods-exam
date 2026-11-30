@@ -213,7 +213,7 @@ body{word-break:keep-all}
    <p class="note hide" id="envNote" style="background:var(--tile);color:var(--ink);padding:10px 12px;border-radius:10px;margin:6px 0 12px"></p>
    <div class="row"><button class="btn alt wide" type="button" id="guestBtn">게스트로 하기 (이 기기에만 저장)</button></div>
    <p class="note" id="storeNote">로그인 기능을 준비하는 중…</p>
-   <p class="note" style="margin-top:4px">버전 11.30-6</p>
+   <p class="note" style="margin-top:4px">버전 11.30-7</p>
   </div>
  </section>
 
@@ -554,7 +554,7 @@ body{word-break:keep-all}
  <ul>
   <li><b>스테이지</b>: 이지는 + −, 미디움은 × ÷ 추가, 하드는 제곱(^) 추가. 난이도마다 30스테이지이고, 뒤로 갈수록 기회가 줄어요. 도전할 때마다 정답이 새로 정해져요. 중간에 나가도 이어서 할 수 있고, 포기하면 정답이 공개돼요.</li>
   <li><b>오늘의 수식</b>: 모두가 같은 문제를 <b>하루 한 번</b>만 풀어요. 평일은 미디움, 주말은 하드예요. 다시 누르면 결과와 순위를 볼 수 있어요.</li>
-  <li><b>1:1 대결</b>: 각자 비밀 수식을 정하고 상대 수식을 맞혀요. <b>더 적은 횟수로 맞힌 사람</b>이 이기고, 같은 횟수면 무승부예요. 기회는 10번이에요.</li>
+  <li><b>1:1 대결</b>: 각자 비밀 수식을 정하고 상대 수식을 맞혀요. 상대가 몇 번째인지는 보이지 않고, <b>두 사람 모두 끝나면</b> 결과를 알려 줘요. <b>더 적은 횟수로 맞힌 사람</b>이 이기고, 같은 횟수면 무승부예요. 기회는 10번이에요.</li>
   <li>순위는 <b>적게 시도한 순, 같으면 빠른 순</b>이에요.</li>
  </ul>
  <button class="btn wide" data-close="#eqHelpM" style="margin-top:14px">알겠어요</button>
@@ -996,7 +996,7 @@ function pWin(g,o,state){o.done=true;pStop();const rec=P[g][o.lv],r=rec[o.i],bes
  $('#gwInfo').textContent='최고 기록 '+fmt(best)+(o.wrong?' · 오답 '+o.wrong+'번(+'+o.wrong*10+'초)':'')+(P.guest?' · 게스트 기록은 이 기기에만 저장돼요':'');
  $('#gwNext').classList.toggle('hide',!next);$('#gwNext').textContent=next&&next[0]!==o.lv?SLV[next[0]]+' 시작 →':'다음 문제 →';
  $('#gwNext').onclick=()=>{close('#gWinM');if(next)pStart(g,next[0],next[1])};
- $('#gwList').onclick=()=>{close('#gWinM');renderPHome();show('vPHome')};
+ $('#gwList').textContent='문제 목록';$('#gwList').onclick=()=>{close('#gWinM');renderPHome();show('vPHome')};
  rankShow($('#gwRank'),g+'-'+o.lv+'-'+o.i,o.sec);setTimeout(()=>open('#gWinM'),350)}
 
 /* ---------- 울타리 치기 ---------- */
@@ -1221,7 +1221,7 @@ function eqWinModal(E){const last=E.i+1>=EQ_N,nlv=SLVS[SLVS.indexOf(E.lv)+1],nex
  $('#gwTime').textContent=E.g.length+'번 · '+fmt(E.sec);$('#gwInfo').textContent='순위는 적게 시도한 순, 같으면 빠른 순이에요.'+(P.guest?' 게스트 기록은 이 기기에만 저장돼요.':'');
  $('#gwNext').classList.toggle('hide',!next);$('#gwNext').textContent=next&&next[0]!==E.lv?SLV[next[0]]+' 시작 →':'다음 스테이지 →';
  $('#gwNext').onclick=()=>{close('#gWinM');if(next){eqLv=next[0];eqStartStage(next[0],next[1])}};
- $('#gwList').onclick=()=>{close('#gWinM');renderEqHome();show('vEqHome')};
+ $('#gwList').textContent='문제 목록';$('#gwList').onclick=()=>{close('#gWinM');renderEqHome();show('vEqHome')};
  rankShow($('#gwRank'),'eq-'+E.lv+'-'+E.i,eqScore(E.g.length,E.sec),eqDisp);setTimeout(()=>open('#gWinM'),400)}
 $('#eqBoard').addEventListener('click',e=>{if(EQ&&!EQ.done)tapCell(EQ,e,eqRender)});
 $('#eqKb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!EQ||EQ.done)return;kbPress(EQ,b.dataset.k,eqSubmit,eqRender)});
@@ -1276,10 +1276,11 @@ function rOpp(R,me){return R.players.find(u=>u!==me)||null}
 function rGuesses(R,u){const m=(R.q&&R.q[u])||{};return Object.keys(m).map(Number).sort((a,b)=>a-b).map(k=>m[k])}
 function rResult(R){const[a,b]=R.players;if(!b||!R.sec[a]||!R.sec[b])return null;
  const ga=rGuesses(R,a),gb=rGuesses(R,b),sa=ga.indexOf(R.sec[b]),sb=gb.indexOf(R.sec[a]);
- const A=sa<0?Infinity:sa+1,B=sb<0?Infinity:sb+1;let winner;
- if(A<B&&gb.length>=A)winner=a;else if(B<A&&ga.length>=B)winner=b;else if(A===B&&A<Infinity)winner='draw';
- else if(A===Infinity&&B===Infinity&&ga.length>=VS_MAX&&gb.length>=VS_MAX)winner='draw';
- return{winner:winner||null,A,B,na:ga.length,nb:gb.length}}
+ const A=sa<0?Infinity:sa+1,B=sb<0?Infinity:sb+1;let winner=null;
+ /* 두 사람 모두 끝나야(맞히거나 기회를 다 쓰거나) 결과가 정해짐 */
+ const finA=A<Infinity||ga.length>=VS_MAX,finB=B<Infinity||gb.length>=VS_MAX;
+ if(finA&&finB)winner=A<B?a:B<A?b:'draw';
+ return{winner,A,B,na:ga.length,nb:gb.length,finA,finB}}
 async function roomAuto(){const R=ROOM,me=myUid();if(!R||!me)return;
  try{if(!R.players.includes(me)&&!R.guest&&R.host!==me&&(!R.invite||R.invite===me)){await fb.F.updateDoc(rref(RID),{guest:me,guestNick:String(P.nick).slice(0,20),players:[R.host,me],status:'setup'});return}
   if(!R.players.includes(me))return;
@@ -1291,7 +1292,10 @@ function renderRoom(){const R=ROOM,me=myUid();if(!R)return;const opp=rOpp(R,me),
  const nick=u=>u===R.host?R.hostNick:R.guestNick;
  $('#rTitle').textContent=(R.name?R.name:'1:1 대결')+' · '+SLV[R.lv];
  const gm=isMem?rGuesses(R,me):[],go=opp?rGuesses(R,opp):[],res=rResult(R);
- $('#rVs').innerHTML='<span><b>나</b><br>'+gm.length+'번 추측'+(res&&res[me===R.players[0]?'A':'B']<Infinity?' · 맞힘':'')+'</span><span style="text-align:right"><b>'+(opp?escapeHTML(nick(opp)||'상대'):'상대 없음')+'</b><br>'+(opp?go.length+'번 추측'+(res&&res[me===R.players[0]?'B':'A']<Infinity?' · 맞힘':''):'입장 대기')+'</span>'+(opp?'<span style="flex-basis:100%;text-align:center;border-top:1px solid var(--line);padding-top:6px">이 상대와 전적 <b>'+vsText(opp)+'</b></span>':'');
+ const iA=me===R.players[0],over=R.status==='done',myN=res?(iA?res.A:res.B):Infinity,opN=res?(iA?res.B:res.A):Infinity;
+ const mine=gm.length+'번 추측'+(myN<Infinity?' · 맞힘':over?' · 실패':'');
+ const theirs=!opp?'입장 대기':over?(opN<Infinity?opN+'번 만에 맞힘':'못 맞힘'):R.status==='play'?'진행 상황 비공개':'준비 중';
+ $('#rVs').innerHTML='<span><b>나</b><br>'+mine+'</span><span style="text-align:right"><b>'+(opp?escapeHTML(nick(opp)||'상대'):'상대 없음')+'</b><br>'+theirs+'</span>'+(opp?'<span style="flex-basis:100%;text-align:center;border-top:1px solid var(--line);padding-top:6px">이 상대와 전적 <b>'+vsText(opp)+'</b></span>':'');
  $('#rInvite').classList.toggle('hide',!(R.status==='wait'&&R.host===me&&!R.invite));
  {const ni=$('#rNameInfo');ni.classList.toggle('hide',!R.name);ni.textContent=R.name?'또는 방 이름 "'+R.name+'"'+(R.pw?'과 정한 비밀번호':'')+'로 들어올 수 있어요.':''}$('#rLink').textContent=location.origin+location.pathname+'#room-'+RID;
  $('#rDelete').classList.toggle('hide',R.host!==me);
@@ -1303,9 +1307,9 @@ function renderRoom(){const R=ROOM,me=myUid();if(!R)return;const opp=rOpp(R,me),
   else{st.textContent='내 수식: '+[...R.sec[me]].map(eqSym).join('')+' · 상대가 수식을 정하면 시작돼요.'}}
  else{const ans=R.sec[opp],done=R.status==='done',myFin=gm.includes(ans)||gm.length>=VS_MAX;
   stc.textContent=done?'끝':'진행 중';board=boardHTML(gm,ans,VS_MAX,RS.cur,!done&&!myFin,RS.pos);if(!done&&!myFin)kb=kbHTML(R.lv,gm,ans);
-  if(done){const w=R.winner||(res&&res.winner);st.textContent=(w==='draw'?'무승부예요!':w===me?'승리했어요! 🎉'.replace(' 🎉',''):'아쉽게 졌어요.')+' 상대 수식 '+[...ans].map(eqSym).join('')+' · 내 수식 '+[...R.sec[me]].map(eqSym).join('');st.className='status '+(w===me?'ok':w==='draw'?'':'bad')}
-  else if(myFin){st.textContent=(gm.includes(ans)?gm.length+'번 만에 맞혔어요! ':'기회를 모두 썼어요. ')+'상대 결과를 기다리는 중이에요.'}
-  else st.textContent='상대 수식을 맞혀 보세요. 서두를 필요 없어요. 시도 횟수만 중요해요.'}
+  if(done){const w=R.winner||(res&&res.winner);announceResult(R,w,me,res);st.textContent=(w==='draw'?'무승부예요!':w===me?'승리했어요! 🎉'.replace(' 🎉',''):'아쉽게 졌어요.')+' 상대 수식 '+[...ans].map(eqSym).join('')+' · 내 수식 '+[...R.sec[me]].map(eqSym).join('');st.className='status '+(w===me?'ok':w==='draw'?'':'bad')}
+  else if(myFin){st.textContent=(gm.includes(ans)?gm.length+'번 만에 맞혔어요! ':'기회를 모두 썼어요. ')+'상대가 끝나면 결과를 알려 드려요.'}
+  else st.textContent='상대 수식을 맞혀 보세요. 서두를 필요 없어요. 두 사람 모두 끝나면 결과가 나와요.'}
  $('#rBoard').innerHTML=board;$('#rKb').innerHTML=kb;
  const rb=$('#rRematch'),can=isMem&&R.status==='done'&&opp;rb.classList.toggle('hide',!can);
  if(can){rb.textContent=R.next?(R.nextBy===me?'재대결 방으로 가기':'재대결 수락하기'):'같은 상대와 재대결 신청';
@@ -1316,6 +1320,19 @@ function recordVs(id,R){const me=myUid();if(!me||!R||R.status!=='done'||!R.playe
  const v=P.vs[opp]=P.vs[opp]||{nick:nk,r:{}};if(nk)v.nick=nk;if(v.r[id]===res)return false;v.r[id]=res;return true}
 function vsCount(opp){const v=P.vs&&P.vs[opp];const c={w:0,l:0,d:0};if(v)for(const k in v.r)c[v.r[k]]++;return c}
 function vsText(opp){const c=vsCount(opp),n=c.w+c.l+c.d;return n?c.w+'승 '+c.l+'패'+(c.d?' '+c.d+'무':''):'첫 대결'}
+/* 결과 알림: 대결이 끝난 뒤 처음 볼 때 한 번 결과 창 */
+const seenKey=()=>'ms_seen_'+(myUid()||'x');
+function resSeen(id){try{return(JSON.parse(localStorage.getItem(seenKey())||'[]')).includes(id)}catch(e){return false}}
+function markSeen(id){try{const a=JSON.parse(localStorage.getItem(seenKey())||'[]');if(!a.includes(id)){a.push(id);localStorage.setItem(seenKey(),JSON.stringify(a.slice(-300)))}}catch(e){}}
+function announceResult(R,w,me,res){if(resSeen(RID))return;markSeen(RID);const opp=rOpp(R,me),iA=me===R.players[0];
+ const my=iA?res.A:res.B,op=iA?res.B:res.A,f=n=>n<Infinity?n+'번':'실패';
+ $('#gwTitle').textContent=w==='draw'?'무승부!':w===me?'승리!':'패배';
+ $('#gwSub').textContent=(w==='draw'?'두 사람 모두 같은 횟수예요.':w===me?'더 적은 횟수로 맞혔어요.':'상대가 더 적은 횟수로 맞혔어요.');
+ $('#gwTime').textContent=f(my)+' : '+f(op);$('#gwInfo').textContent='나 : 상대 · 상대 수식 '+[...R.sec[opp]].map(eqSym).join('');
+ $('#gwRank').textContent='이 상대와 전적 '+vsText(opp);
+ $('#gwNext').classList.remove('hide');$('#gwNext').textContent=R.next&&R.nextBy!==me?'재대결 수락하기':'재대결 신청';
+ $('#gwNext').onclick=()=>{close('#gWinM');$('#rRematch').click()};$('#gwList').textContent='대결 목록';
+ $('#gwList').onclick=()=>{close('#gWinM');goEq()};setTimeout(()=>open('#gWinM'),300)}
 function escapeHTML(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('#rBoard').addEventListener('click',e=>{if(ROOM)tapCell(RS,e,renderRoom)});
 $('#rKb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ROOM)return;kbPress(RS,b.dataset.k,roomEnter,renderRoom)});
@@ -1349,8 +1366,8 @@ async function renderRoomList(){const box=$('#eqRooms'),me=myUid();
   if(!list.length){box.innerHTML='<p class="note" style="margin:6px 0 0">아직 대결이 없어요.</p>';return}
   box.innerHTML=list.map(R=>{const opp=rOpp(R,me),on=opp?(opp===R.host?R.hostNick:R.guestNick):'',res=rResult(R),gm=rGuesses(R,me);let tag='',mine=false;
    if(R.status==='wait')tag='상대 대기';else if(R.status==='setup'){mine=!R.sec[me];tag=mine?'내 수식 정하기':'상대 준비 중'}
-   else if(R.status==='done'){const w=R.winner;tag=w==='draw'?'무승부':w===me?'승리':'패배';if(R.next&&R.nextBy!==me&&!list.some(x=>x.id===R.next)){tag='재대결 신청 받음';mine=true}}
-   else{const fin=gm.includes(R.sec[opp])||gm.length>=VS_MAX;mine=!fin;tag=fin?'상대 결과 대기':'내가 둘 차례'}
+   else if(R.status==='done'){const w=R.winner;tag=w==='draw'?'무승부':w===me?'승리':'패배';if(!resSeen(R.id)){tag='결과 나옴!';mine=true}if(R.next&&R.nextBy!==me&&!list.some(x=>x.id===R.next)){tag='재대결 신청 받음';mine=true}}
+   else{const fin=gm.includes(R.sec[opp])||gm.length>=VS_MAX;mine=!fin;tag=fin?'상대 끝나길 기다리는 중':'내가 둘 차례'}
    return '<button class="roomi" data-id="'+R.id+'"><span><b>'+(on?escapeHTML(on):(R.name?escapeHTML(R.name):'상대 없음'))+'</b><small>'+(R.name&&on?escapeHTML(R.name)+' · ':'')+SLV[R.lv]+' · '+new Date(R.created).toLocaleDateString('ko-KR')+(R.status==='play'?' · 나 '+gm.length+'번':'')+(opp?' · 전적 '+vsText(opp):'')+'</small></span><span class="badge'+(mine?' me':'')+'">'+tag+'</span></button>'}).join('')}
  catch(e){console.error(e);box.innerHTML='<p class="note" style="margin:6px 0 0">대결 목록을 불러오지 못했어요 ('+escapeHTML(e.code||'오류')+').</p>'}}
 function renderVsSummary(){const box=$('#eqVsSum');const ops=Object.keys(P.vs||{}).filter(o=>Object.keys(P.vs[o].r||{}).length);
