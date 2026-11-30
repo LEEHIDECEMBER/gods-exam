@@ -213,7 +213,7 @@ body{word-break:keep-all}
    <p class="note hide" id="envNote" style="background:var(--tile);color:var(--ink);padding:10px 12px;border-radius:10px;margin:6px 0 12px"></p>
    <div class="row"><button class="btn alt wide" type="button" id="guestBtn">게스트로 하기 (이 기기에만 저장)</button></div>
    <p class="note" id="storeNote">로그인 기능을 준비하는 중…</p>
-   <p class="note" style="margin-top:4px">버전 11.30-5</p>
+   <p class="note" style="margin-top:4px">버전 11.30-6</p>
   </div>
  </section>
 
@@ -357,6 +357,7 @@ body{word-break:keep-all}
   <div class="vs" id="rVs"></div>
   <div class="card hide" id="rInvite" style="margin-bottom:12px"><b>친구에게 링크를 보내세요</b><p class="note hide" id="rNameInfo" style="margin:6px 0 0"></p><div class="linkbox" id="rLink"></div><div class="row"><button class="btn" id="rShare">공유하기</button><button class="btn alt" id="rCopy">링크 복사</button></div></div>
   <p class="status" id="rStatus" style="margin:0 0 10px"></p>
+  <button class="btn wide hide" id="rRematch" style="max-width:460px;margin:0 auto 12px;display:flex"></button>
   <div class="eqboard" id="rBoard"></div>
   <div class="kb" id="rKb"></div>
   <div class="tools t3" style="width:min(100%,460px);margin:12px auto 0"><button id="rDelete">방 삭제</button><button id="rHelp">규칙 보기</button><button id="rList">대결 목록</button></div>
@@ -1280,7 +1281,7 @@ function rResult(R){const[a,b]=R.players;if(!b||!R.sec[a]||!R.sec[b])return null
  else if(A===Infinity&&B===Infinity&&ga.length>=VS_MAX&&gb.length>=VS_MAX)winner='draw';
  return{winner:winner||null,A,B,na:ga.length,nb:gb.length}}
 async function roomAuto(){const R=ROOM,me=myUid();if(!R||!me)return;
- try{if(!R.players.includes(me)&&!R.guest&&R.host!==me){await fb.F.updateDoc(rref(RID),{guest:me,guestNick:String(P.nick).slice(0,20),players:[R.host,me],status:'setup'});return}
+ try{if(!R.players.includes(me)&&!R.guest&&R.host!==me&&(!R.invite||R.invite===me)){await fb.F.updateDoc(rref(RID),{guest:me,guestNick:String(P.nick).slice(0,20),players:[R.host,me],status:'setup'});return}
   if(!R.players.includes(me))return;
   const opp=rOpp(R,me);if(R.status==='setup'&&opp&&R.ready&&R.ready[me]&&R.ready[opp]){await fb.F.updateDoc(rref(RID),{status:'play'});return}
   const res=rResult(R);if(R.status==='play'&&res&&res.winner){await fb.F.updateDoc(rref(RID),{status:'done',winner:res.winner})}}
@@ -1291,12 +1292,12 @@ function renderRoom(){const R=ROOM,me=myUid();if(!R)return;const opp=rOpp(R,me),
  $('#rTitle').textContent=(R.name?R.name:'1:1 대결')+' · '+SLV[R.lv];
  const gm=isMem?rGuesses(R,me):[],go=opp?rGuesses(R,opp):[],res=rResult(R);
  $('#rVs').innerHTML='<span><b>나</b><br>'+gm.length+'번 추측'+(res&&res[me===R.players[0]?'A':'B']<Infinity?' · 맞힘':'')+'</span><span style="text-align:right"><b>'+(opp?escapeHTML(nick(opp)||'상대'):'상대 없음')+'</b><br>'+(opp?go.length+'번 추측'+(res&&res[me===R.players[0]?'B':'A']<Infinity?' · 맞힘':''):'입장 대기')+'</span>'+(opp?'<span style="flex-basis:100%;text-align:center;border-top:1px solid var(--line);padding-top:6px">이 상대와 전적 <b>'+vsText(opp)+'</b></span>':'');
- $('#rInvite').classList.toggle('hide',!(R.status==='wait'&&R.host===me));
+ $('#rInvite').classList.toggle('hide',!(R.status==='wait'&&R.host===me&&!R.invite));
  {const ni=$('#rNameInfo');ni.classList.toggle('hide',!R.name);ni.textContent=R.name?'또는 방 이름 "'+R.name+'"'+(R.pw?'과 정한 비밀번호':'')+'로 들어올 수 있어요.':''}$('#rLink').textContent=location.origin+location.pathname+'#room-'+RID;
  $('#rDelete').classList.toggle('hide',R.host!==me);
  const st=$('#rStatus'),stc=$('#rState');st.className='status';let board='',kb='';
- if(!isMem){st.textContent=R.guest?'이미 두 사람이 들어간 방이에요.':'방에 들어가는 중…';stc.textContent='';}
- else if(R.status==='wait'){stc.textContent='대기';st.textContent='상대가 링크나 방 이름으로 들어오면 각자 비밀 수식을 정해요.'}
+ if(!isMem){st.textContent=R.guest?'이미 두 사람이 들어간 방이에요.':R.invite&&R.invite!==me?'초대받은 사람만 들어올 수 있는 재대결 방이에요.':'방에 들어가는 중…';stc.textContent='';}
+ else if(R.status==='wait'){stc.textContent='대기';st.textContent=R.invite?'재대결을 신청했어요. 상대가 앱에서 "재대결 수락하기"를 누르면 시작돼요.':'상대가 링크나 방 이름으로 들어오면 각자 비밀 수식을 정해요.'}
  else if(R.status==='setup'){stc.textContent='준비';
   if(!R.sec[me]){st.textContent='상대가 맞힐 비밀 수식을 정하세요. 참인 9칸 수식이어야 해요. ('+LVOPS[R.lv]+')';board=boardHTML([],null,1,RS.cur,true,RS.pos);kb=kbHTML(R.lv,[],null,'수식 정하기')}
   else{st.textContent='내 수식: '+[...R.sec[me]].map(eqSym).join('')+' · 상대가 수식을 정하면 시작돼요.'}}
@@ -1305,7 +1306,10 @@ function renderRoom(){const R=ROOM,me=myUid();if(!R)return;const opp=rOpp(R,me),
   if(done){const w=R.winner||(res&&res.winner);st.textContent=(w==='draw'?'무승부예요!':w===me?'승리했어요! 🎉'.replace(' 🎉',''):'아쉽게 졌어요.')+' 상대 수식 '+[...ans].map(eqSym).join('')+' · 내 수식 '+[...R.sec[me]].map(eqSym).join('');st.className='status '+(w===me?'ok':w==='draw'?'':'bad')}
   else if(myFin){st.textContent=(gm.includes(ans)?gm.length+'번 만에 맞혔어요! ':'기회를 모두 썼어요. ')+'상대 결과를 기다리는 중이에요.'}
   else st.textContent='상대 수식을 맞혀 보세요. 서두를 필요 없어요. 시도 횟수만 중요해요.'}
- $('#rBoard').innerHTML=board;$('#rKb').innerHTML=kb}
+ $('#rBoard').innerHTML=board;$('#rKb').innerHTML=kb;
+ const rb=$('#rRematch'),can=isMem&&R.status==='done'&&opp;rb.classList.toggle('hide',!can);
+ if(can){rb.textContent=R.next?(R.nextBy===me?'재대결 방으로 가기':'재대결 수락하기'):'같은 상대와 재대결 신청';
+  if(R.next&&R.nextBy!==me)st.textContent+=' · 상대가 재대결을 신청했어요!'}}
 /* 같은 상대와의 누적 전적: 내 기록(P.vs)에 방마다 결과를 남김 → 방을 지워도 유지 */
 function recordVs(id,R){const me=myUid();if(!me||!R||R.status!=='done'||!R.players.includes(me))return false;const opp=rOpp(R,me);if(!opp)return false;
  const w=R.winner,res=w==='draw'?'d':w===me?'w':'l',nk=opp===R.host?R.hostNick:R.guestNick;P.vs=P.vs||{};
@@ -1324,6 +1328,14 @@ $('#rShare').addEventListener('click',async()=>{const url=$('#rLink').textConten
  try{if(navigator.share){await navigator.share({title:'수식 신호등 1:1 대결',text:P.nick+'님이 수식 신호등 대결을 신청했어요!',url});return}}catch(e){}
  try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요')}catch(e){toast('링크를 길게 눌러 복사해 주세요')}});
 $('#rCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#rLink').textContent);toast('링크를 복사했어요')}catch(e){toast('링크를 길게 눌러 복사해 주세요')}});
+/* 재대결: 같은 난이도로 새 방을 만들고 이전 방에 next로 알림 → 상대는 이전 방이나 목록에서 수락 */
+$('#rRematch').addEventListener('click',async()=>{const R=ROOM,me=myUid();if(!R||!me||R.status!=='done')return;
+ if(R.next){openRoom(R.next);return}
+ const opp=rOpp(R,me),oldId=RID,b=$('#rRematch');b.disabled=true;
+ try{const id=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');
+  await fb.F.setDoc(rref(id),{host:me,hostNick:String(P.nick).slice(0,20),guest:null,guestNick:'',players:[me],lv:R.lv,status:'wait',created:Date.now(),ready:{},sec:{},q:{},invite:opp,rematchOf:oldId});
+  await fb.F.updateDoc(rref(oldId),{next:id,nextBy:me});toast('재대결을 신청했어요. 상대가 들어오면 시작돼요');openRoom(id)}
+ catch(e){console.error(e);toast('재대결 방을 만들지 못했어요 ('+(e.code||'오류')+')')}finally{b.disabled=false}});
 $('#rDelete').addEventListener('click',async()=>{if(!ROOM||ROOM.host!==myUid())return;const b=$('#rDelete');
  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='한 번 더 누르면 삭제';setTimeout(()=>{delete b.dataset.sure;b.textContent='방 삭제'},2500);return}
  try{const id=RID;roomLeave();await fb.F.deleteDoc(rref(id));toast('방을 삭제했어요');goEq()}catch(e){toast('삭제하지 못했어요 ('+(e.code||'오류')+')')}});
@@ -1337,7 +1349,7 @@ async function renderRoomList(){const box=$('#eqRooms'),me=myUid();
   if(!list.length){box.innerHTML='<p class="note" style="margin:6px 0 0">아직 대결이 없어요.</p>';return}
   box.innerHTML=list.map(R=>{const opp=rOpp(R,me),on=opp?(opp===R.host?R.hostNick:R.guestNick):'',res=rResult(R),gm=rGuesses(R,me);let tag='',mine=false;
    if(R.status==='wait')tag='상대 대기';else if(R.status==='setup'){mine=!R.sec[me];tag=mine?'내 수식 정하기':'상대 준비 중'}
-   else if(R.status==='done'){const w=R.winner;tag=w==='draw'?'무승부':w===me?'승리':'패배'}
+   else if(R.status==='done'){const w=R.winner;tag=w==='draw'?'무승부':w===me?'승리':'패배';if(R.next&&R.nextBy!==me&&!list.some(x=>x.id===R.next)){tag='재대결 신청 받음';mine=true}}
    else{const fin=gm.includes(R.sec[opp])||gm.length>=VS_MAX;mine=!fin;tag=fin?'상대 결과 대기':'내가 둘 차례'}
    return '<button class="roomi" data-id="'+R.id+'"><span><b>'+(on?escapeHTML(on):(R.name?escapeHTML(R.name):'상대 없음'))+'</b><small>'+(R.name&&on?escapeHTML(R.name)+' · ':'')+SLV[R.lv]+' · '+new Date(R.created).toLocaleDateString('ko-KR')+(R.status==='play'?' · 나 '+gm.length+'번':'')+(opp?' · 전적 '+vsText(opp):'')+'</small></span><span class="badge'+(mine?' me':'')+'">'+tag+'</span></button>'}).join('')}
  catch(e){console.error(e);box.innerHTML='<p class="note" style="margin:6px 0 0">대결 목록을 불러오지 못했어요 ('+escapeHTML(e.code||'오류')+').</p>'}}
