@@ -213,7 +213,7 @@ body{word-break:keep-all}
    <p class="note hide" id="envNote" style="background:var(--tile);color:var(--ink);padding:10px 12px;border-radius:10px;margin:6px 0 12px"></p>
    <div class="row"><button class="btn alt wide" type="button" id="guestBtn">게스트로 하기 (이 기기에만 저장)</button></div>
    <p class="note" id="storeNote">로그인 기능을 준비하는 중…</p>
-   <p class="note" style="margin-top:4px">버전 12.03-1</p>
+   <p class="note" style="margin-top:4px">버전 12.04-1</p>
   </div>
  </section>
 
@@ -330,7 +330,7 @@ body{word-break:keep-all}
   <div class="stages sm" id="eqStages"></div>
   <h3 class="seclbl">1:1 대결</h3>
   <div class="card">
-   <p class="note" style="margin:0 0 10px">방을 만들고 링크를 보내면 친구가 들어와요. 각자 비밀 수식을 정하고, <b>더 적게 시도해서 맞힌 사람</b>이 이겨요. 서로 시간 날 때 한 번씩 들어와서 두면 돼요.</p>
+   <p class="note" style="margin:0 0 10px">방을 만들고 링크를 보내면 친구가 들어와요. 각자 비밀 수식(등호 양쪽 값만 같으면 OK, 결과가 왼쪽이어도 돼요)을 정하고, <b>더 적게 시도해서 맞힌 사람</b>이 이겨요. 서로 시간 날 때 한 번씩 들어와서 두면 돼요.</p>
    <div class="seg s3" id="eqVsSeg" style="margin:0 0 10px"><button data-lv="easy" class="on"><b>이지</b>+ −</button><button data-lv="medium"><b>미디움</b>× ÷ 추가</button><button data-lv="hard"><b>하드</b>제곱 추가</button></div>
    <div class="row" style="gap:8px;margin-bottom:10px"><input id="eqRoomName" maxlength="16" placeholder="방 이름 (선택)" style="flex:2;min-width:0"><input id="eqRoomPw" maxlength="8" inputmode="numeric" type="password" placeholder="비밀번호 (선택)" style="flex:1;min-width:0"></div>
    <button class="btn wide" id="eqNewRoom">대결 방 만들기</button>
@@ -554,7 +554,7 @@ body{word-break:keep-all}
  <ul>
   <li><b>스테이지</b>: 이지는 + −, 미디움은 × ÷ 추가, 하드는 제곱(^) 추가. 난이도마다 30스테이지이고, 뒤로 갈수록 기회가 줄어요. 도전할 때마다 정답이 새로 정해져요. 중간에 나가도 이어서 할 수 있고, 포기하면 정답이 공개돼요.</li>
   <li><b>오늘의 수식</b>: 모두가 같은 문제를 <b>하루 한 번</b>만 풀어요. 평일은 미디움, 주말은 하드예요. 다시 누르면 결과와 순위를 볼 수 있어요.</li>
-  <li><b>1:1 대결</b>: 각자 비밀 수식을 정하고 상대 수식을 맞혀요. 상대가 몇 번째인지는 보이지 않고, <b>두 사람 모두 끝나면</b> 결과를 알려 줘요. <b>더 적은 횟수로 맞힌 사람</b>이 이기고, 같은 횟수면 무승부예요. 기회는 10번이에요.</li>
+  <li><b>1:1 대결</b>: 각자 비밀 수식을 정하고 상대 수식을 맞혀요. 비밀 수식은 등호 양쪽 값만 같으면 돼서 <b>5=3^6−724</b>처럼 결과를 왼쪽에 써도 돼요. 상대가 몇 번째인지는 보이지 않고, <b>두 사람 모두 끝나면</b> 결과를 알려 줘요. <b>더 적은 횟수로 맞힌 사람</b>이 이기고, 같은 횟수면 무승부예요. 기회는 10번이에요.</li>
   <li>순위는 <b>적게 시도한 순, 같으면 빠른 순</b>이에요.</li>
  </ul>
  <button class="btn wide" data-close="#eqHelpM" style="margin-top:14px">알겠어요</button>
