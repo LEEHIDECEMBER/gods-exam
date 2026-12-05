@@ -213,7 +213,7 @@ body{word-break:keep-all}
    <p class="note hide" id="envNote" style="background:var(--tile);color:var(--ink);padding:10px 12px;border-radius:10px;margin:6px 0 12px"></p>
    <div class="row"><button class="btn alt wide" type="button" id="guestBtn">게스트로 하기 (이 기기에만 저장)</button></div>
    <p class="note" id="storeNote">로그인 기능을 준비하는 중…</p>
-   <p class="note" style="margin-top:4px" id="verNote">버전 12.05-2</p>
+   <p class="note" style="margin-top:4px" id="verNote">버전 12.05-3</p>
   </div>
  </section>
 
@@ -1102,21 +1102,21 @@ $('#cBack').addEventListener('click',()=>{renderPHome();show('vPHome')});$('#cHe
 /* ---------- 수식 신호등 ---------- */
 /* ---- 수식 엔진 (브라우저와 node 공용) ---- */
 const EQ_LEN=9,EQ_OPS={easy:'+-',medium:'+-*/',hard:'+-*/^'};
-/* 식 계산. strict면 나누기가 바로 나누어떨어져야 함(문제 출제용). 아니면 중간에 분수가 생겨도 되고 최종 값이 정수면 됨 */
+/* 식 계산 (큰 수도 정확하게 BigInt 분수로). strict면 나누기가 바로 나누어떨어져야 함(문제 출제용). 아니면 중간에 분수가 생겨도 되고 최종 값이 정수면 됨 */
 function eqEvalLHS(e,strict){const t=e.match(/\d+|[+\-*/^]/g);if(!t||t.join('')!==e||t.length%2===0)return null;
  for(let i=0;i<t.length;i++){const num=/^\d+$/.test(t[i]);if((i%2===0)!==num)return null;if(num&&t[i].length>1&&t[i][0]==='0')return null}
- const a=t.slice();
- for(let i=a.length-2;i>0;i-=2)if(a[i]==='^'){const v=Math.pow(+a[i-1],+a[i+1]);if(!Number.isSafeInteger(v)||v>1e7)return null;a.splice(i-1,3,String(v))}
- const g=(x,y)=>{x=Math.abs(x);y=Math.abs(y);while(y){[x,y]=[y,x%y]}return x||1};
- const red=([n,d])=>{if(d<0){n=-n;d=-d}const k=g(n,d);return[n/k,d/k]};
- const terms=[[+a[0],1]],sg=[];
- for(let i=1;i<a.length;i+=2){const op=a[i],n=+a[i+1],L=terms.length-1,[p,q]=terms[L];
+ const a=t.map(x=>/^\d+$/.test(x)?BigInt(x):x);
+ for(let i=a.length-2;i>0;i-=2)if(a[i]==='^'){const b=a[i-1],x=a[i+1];
+  if(b>1n&&Number(x)*Math.log2(Number(b))>2e5)return null;a.splice(i-1,3,b**x)}
+ const g=(x,y)=>{x=x<0n?-x:x;y=y<0n?-y:y;while(y){[x,y]=[y,x%y]}return x||1n};
+ const red=([n,d])=>{const k=g(n,d);return[n/k,d/k]};
+ const terms=[[a[0],1n]],sg=[];
+ for(let i=1;i<a.length;i+=2){const op=a[i],n=a[i+1],L=terms.length-1,[p,q]=terms[L];
   if(op==='*')terms[L]=red([p*n,q]);
-  else if(op==='/'){if(n===0)return null;if(strict&&(q!==1||p%n!==0))return null;terms[L]=red([p,q*n])}
-  else{sg.push(op);terms.push([n,1])}
-  if(!Number.isSafeInteger(terms[terms.length-1][0])||!Number.isSafeInteger(terms[terms.length-1][1]))return null}
+  else if(op==='/'){if(n===0n)return null;if(strict&&(q!==1n||p%n!==0n))return null;terms[L]=red([p,q*n])}
+  else{sg.push(op);terms.push([n,1n])}}
  let [vn,vd]=terms[0];sg.forEach((op,k)=>{const [n,d]=terms[k+1];[vn,vd]=red([op==='+'?vn*d+n*vd:vn*d-n*vd,vd*d])});
- return vd===1?vn:null}
+ if(vd!==1n)return null;const v=Number(vn);return Number.isSafeInteger(v)?v:vn}
 /* 참인 수식: 등호 1개, 한쪽은 숫자만·다른 쪽은 식, 양쪽 값이 같음 (6=1*7-9^0 처럼 결과가 왼쪽이어도 됨) */
 function eqValid(s,lv){if(s.length!==EQ_LEN)return false;const ops=EQ_OPS[lv||'hard'];
  for(const ch of s)if(!/[0-9=]/.test(ch)&&!ops.includes(ch))return false;
